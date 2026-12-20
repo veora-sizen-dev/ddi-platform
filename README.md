@@ -1,0 +1,2 @@
+# ddi-platform
+android project
