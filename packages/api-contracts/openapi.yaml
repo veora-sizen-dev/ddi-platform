@@ -1,0 +1,5958 @@
+openapi: 3.1.0
+info:
+  title: DDI Platform API
+  version: 1.0.0-proposed
+  description: Sections 9, 30.6, platform-owner admin/config/monitoring/lifecycle (PA-001..005), and v1.2 Part III Sections 39-46 (Delivery Drivers / Product Owners / Customer Buyers — catalog, inventory, merchant orders, cart/checkout, earnings, inspections). Envelope 9.3, errors 9.4,
+    idempotency 9.8, additive-only within v1 (30.2). Money is decimal strings. 426 returned when X-Client-Version below minimum
+    (30.2).
+servers:
+- url: /api/v1
+  description: Versioned base path (9.1); host per environment
+security:
+- bearerAuth: []
+paths:
+  /me:
+    get:
+      summary: Get current user and contexts
+      operationId: get_current_user_and_contexts
+      tags:
+      - identity
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': &id001
+          $ref: '#/components/responses/BadRequest'
+        '401': &id002
+          $ref: '#/components/responses/Unauthorized'
+        '403': &id003
+          $ref: '#/components/responses/Forbidden'
+        '404': &id004
+          $ref: '#/components/responses/NotFound'
+        '409': &id005
+          $ref: '#/components/responses/Conflict'
+        '422': &id006
+          $ref: '#/components/responses/Unprocessable'
+        '429': &id007
+          $ref: '#/components/responses/TooManyRequests'
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+  /workspaces:
+    get:
+      summary: List available workspaces
+      operationId: list_available_workspaces
+      tags:
+      - identity
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/CollectionMeta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+  /workspaces/resolve:
+    post:
+      summary: Resolve workspace context
+      operationId: resolve_workspace_context
+      tags:
+      - identity
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkspaceResolveRequest'
+  /organizations:
+    get:
+      summary: List organization memberships
+      operationId: list_organization_memberships
+      tags:
+      - tenancy
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/CollectionMeta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+    post:
+      summary: Create organization
+      operationId: create_organization
+      tags:
+      - tenancy
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrganizationCreate'
+      x-required-permission: organization.create
+  /organizations/{id}/invitations:
+    post:
+      summary: Invite member
+      operationId: invite_member
+      tags:
+      - tenancy
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InvitationCreate'
+      x-required-permission: organization.members.invite
+  /organizations/{id}/members/{memberId}:
+    patch:
+      summary: Change member status or role
+      operationId: change_member_status_or_role
+      tags:
+      - tenancy
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: memberId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MemberUpdate'
+      x-required-permission: organization.members.manage
+  /providers/{id}:
+    get:
+      summary: Read provider profile
+      operationId: read_provider_profile
+      tags:
+      - marketplace
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      security: []
+  /services:
+    post:
+      summary: Create service draft
+      operationId: create_service_draft
+      tags:
+      - marketplace
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServiceCreate'
+      x-required-permission: service.create
+    get:
+      summary: Search published services
+      operationId: search_published_services
+      tags:
+      - marketplace
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/CollectionMeta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      security: []
+  /services/{id}:
+    get:
+      summary: Read service detail
+      operationId: read_service_detail
+      tags:
+      - marketplace
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      security: []
+    patch:
+      summary: Update service draft
+      operationId: update_service_draft
+      tags:
+      - marketplace
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServiceCreate'
+      x-required-permission: service.update
+  /services/{id}/publish:
+    post:
+      summary: Publish service
+      operationId: publish_service
+      tags:
+      - marketplace
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      x-required-permission: service.publish
+  /services/{id}/pause:
+    post:
+      summary: Pause service
+      operationId: pause_service
+      tags:
+      - marketplace
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      x-required-permission: service.pause
+  /cargo:
+    post:
+      summary: Create cargo request
+      operationId: create_cargo_request
+      tags:
+      - cargo
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CargoCreate'
+  /cargo/{id}:
+    get:
+      summary: Read cargo profile
+      operationId: read_cargo_profile
+      tags:
+      - cargo
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+  /cargo/{id}/validate:
+    post:
+      summary: Validate cargo eligibility
+      operationId: validate_cargo_eligibility
+      tags:
+      - cargo
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CargoValidateRequest'
+  /orders:
+    post:
+      summary: Submit order
+      operationId: submit_order
+      tags:
+      - orders
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderCreate'
+    get:
+      summary: List visible orders
+      operationId: list_visible_orders
+      tags:
+      - orders
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/CollectionMeta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+  /orders/{id}:
+    get:
+      summary: Read order
+      operationId: read_order
+      tags:
+      - orders
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+  /orders/{id}/quotes:
+    post:
+      summary: Issue quote
+      operationId: issue_quote
+      tags:
+      - orders
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuoteCreate'
+  /quotes/{id}/accept:
+    post:
+      summary: Accept quote and request booking
+      operationId: accept_quote_and_request_booking
+      tags:
+      - orders
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+  /bookings/{id}/cancel:
+    post:
+      summary: Request booking cancellation
+      operationId: request_booking_cancellation
+      tags:
+      - orders
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReasonRequest'
+  /shipments:
+    get:
+      summary: List visible shipments
+      operationId: list_visible_shipments
+      tags:
+      - logistics
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/CollectionMeta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+  /shipments/{id}:
+    get:
+      summary: Read shipment
+      operationId: read_shipment
+      tags:
+      - logistics
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+  /shipments/{id}/hold:
+    post:
+      summary: Hold shipment
+      operationId: hold_shipment
+      tags:
+      - logistics
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReasonRequest'
+      x-required-permission: shipment.hold
+  /shipments/{id}/delivery-jobs:
+    post:
+      summary: Create delivery job
+      operationId: create_delivery_job
+      tags:
+      - dispatch
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeliveryJobCreate'
+      x-required-permission: dispatch.job.create
+  /delivery-jobs/unassigned:
+    get:
+      summary: List unassigned jobs
+      operationId: list_unassigned_jobs
+      tags:
+      - dispatch
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/CollectionMeta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      x-required-permission: dispatch.job.read
+  /delivery-jobs/{id}/evaluate:
+    post:
+      summary: Evaluate dispatch candidates
+      operationId: evaluate_dispatch_candidates
+      tags:
+      - dispatch
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      x-required-permission: dispatch.evaluate
+  /delivery-jobs/{id}/assignments:
+    post:
+      summary: Create assignment offer
+      operationId: create_assignment_offer
+      tags:
+      - dispatch
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignmentCreate'
+      x-required-permission: dispatch.assignment.create
+  /assignments/{id}/accept:
+    post:
+      summary: Accept assignment
+      operationId: accept_assignment
+      tags:
+      - dispatch
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+  /assignments/{id}/reject:
+    post:
+      summary: Reject assignment
+      operationId: reject_assignment
+      tags:
+      - dispatch
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+  /assignments/{id}/release:
+    post:
+      summary: Release assignment
+      operationId: release_assignment
+      tags:
+      - dispatch
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+  /drivers/me/assignments:
+    get:
+      summary: List my assignments
+      operationId: list_my_assignments
+      tags:
+      - driver
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/CollectionMeta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+  /drivers/me/availability:
+    patch:
+      summary: Update my availability
+      operationId: update_my_availability
+      tags:
+      - driver
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AvailabilityUpdate'
+  /delivery-jobs/{id}/arrival:
+    post:
+      summary: Record arrival
+      operationId: record_arrival
+      tags:
+      - driver
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+  /delivery-jobs/{id}/pickup-confirmation:
+    post:
+      summary: Confirm pickup
+      operationId: confirm_pickup
+      tags:
+      - driver
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+  /trips/{id}/start:
+    post:
+      summary: Start trip
+      operationId: start_trip
+      tags:
+      - driver
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+  /tracking/events:
+    post:
+      summary: Submit tracking event batch
+      operationId: submit_tracking_event_batch
+      tags:
+      - tracking
+      responses:
+        '202':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrackingBatch'
+  /delivery-jobs/{id}/proof-of-delivery:
+    post:
+      summary: Submit proof of delivery
+      operationId: submit_proof_of_delivery
+      tags:
+      - driver
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PodCreate'
+  /delivery-jobs/{id}/delivery-failure:
+    post:
+      summary: Record failed delivery
+      operationId: record_failed_delivery
+      tags:
+      - driver
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReasonRequest'
+  /incidents:
+    post:
+      summary: Submit incident
+      operationId: submit_incident
+      tags:
+      - governance
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IncidentCreate'
+  /sync/operations:
+    post:
+      summary: Submit offline operation batch
+      operationId: submit_offline_operation_batch
+      tags:
+      - sync
+      responses:
+        '202':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SyncBatch'
+  /payment-intents:
+    post:
+      summary: Create payment intent
+      operationId: create_payment_intent
+      tags:
+      - finance
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentIntentCreate'
+  /payments/{id}:
+    get:
+      summary: Read payment status
+      operationId: read_payment_status
+      tags:
+      - finance
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+  /payments/{id}/refund-requests:
+    post:
+      summary: Request refund
+      operationId: request_refund
+      tags:
+      - finance
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReasonRequest'
+      x-required-permission: finance.refund.request
+  /invoices:
+    get:
+      summary: List invoices
+      operationId: list_invoices
+      tags:
+      - finance
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/CollectionMeta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+  /settlements:
+    get:
+      summary: List settlements
+      operationId: list_settlements
+      tags:
+      - finance
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/CollectionMeta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+  /documents/upload-sessions:
+    post:
+      summary: Create document upload session
+      operationId: create_document_upload_session
+      tags:
+      - documents
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UploadSessionCreate'
+  /documents/{id}/submit-review:
+    post:
+      summary: Submit document for review
+      operationId: submit_document_for_review
+      tags:
+      - documents
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+  /documents/{id}/download:
+    get:
+      summary: Create short-lived download URL
+      operationId: create_short_lived_download_url
+      tags:
+      - documents
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+  /devices:
+    post:
+      summary: Register device
+      operationId: register_device
+      tags:
+      - devices
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceCreate'
+  /devices/{id}:
+    delete:
+      summary: Unregister device
+      operationId: unregister_device
+      tags:
+      - devices
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+  /devices/{id}/push-token:
+    put:
+      summary: Rotate push token
+      operationId: rotate_push_token
+      tags:
+      - devices
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PushTokenUpdate'
+  /config/client:
+    get:
+      summary: Get client remote config
+      operationId: get_client_remote_config
+      tags:
+      - config
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+  /subscriptions/current:
+    get:
+      summary: Get current subscription and entitlements
+      operationId: get_current_subscription_and_entitlements
+      tags:
+      - subscriptions
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+  /subscriptions/play-purchases/verify:
+    post:
+      summary: Verify Play purchase
+      operationId: verify_play_purchase
+      tags:
+      - subscriptions
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlayPurchaseVerify'
+  /subscriptions/restore:
+    post:
+      summary: Restore subscriptions
+      operationId: restore_subscriptions
+      tags:
+      - subscriptions
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+  /plans:
+    get:
+      summary: List plans for market
+      operationId: list_plans_for_market
+      tags:
+      - subscriptions
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/CollectionMeta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+  /users/me/deletion-requests:
+    post:
+      summary: Request account deletion
+      operationId: request_account_deletion
+      tags:
+      - privacy
+      responses:
+        '202':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+  /users/me/data-export:
+    get:
+      summary: Request data export
+      operationId: request_data_export
+      tags:
+      - privacy
+      responses:
+        '202':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+  /consents:
+    post:
+      summary: Record consent
+      operationId: record_consent
+      tags:
+      - privacy
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsentCreate'
+  /notifications/preferences:
+    get:
+      summary: Get notification preferences
+      operationId: get_notification_preferences
+      tags:
+      - notifications
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/CollectionMeta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+    put:
+      summary: Update notification preferences
+      operationId: update_notification_preferences
+      tags:
+      - notifications
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotificationPreferences'
+  /webhooks/play-rtdn:
+    post:
+      summary: Play RTDN webhook intake
+      operationId: play_rtdn_webhook_intake
+      tags:
+      - webhooks
+      responses:
+        '202':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+  /health/live:
+    get:
+      summary: Liveness probe
+      operationId: liveness_probe
+      tags:
+      - operations
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      security: []
+  /health/ready:
+    get:
+      summary: Readiness probe
+      operationId: readiness_probe
+      tags:
+      - operations
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      security: []
+  /platform/overview:
+    get:
+      summary: Platform operations overview
+      operationId: platform_operations_overview
+      tags:
+      - platform-owner
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      x-required-permission: platform.monitoring.read
+  /platform/tenants:
+    get:
+      summary: List tenants
+      operationId: list_tenants
+      tags:
+      - platform-owner
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/CollectionMeta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      x-required-permission: platform.tenants.manage
+  /platform/tenants/{id}/suspend:
+    post:
+      summary: Suspend tenant
+      operationId: suspend_tenant
+      tags:
+      - platform-owner
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReasonRequest'
+      x-required-permission: platform.tenants.manage
+  /platform/tenants/{id}/reactivate:
+    post:
+      summary: Reactivate tenant
+      operationId: reactivate_tenant
+      tags:
+      - platform-owner
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      x-required-permission: platform.tenants.manage
+  /platform/verification-cases:
+    get:
+      summary: List verification cases
+      operationId: list_verification_cases
+      tags:
+      - platform-owner
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/CollectionMeta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+  /platform/verification-cases/{id}/decision:
+    post:
+      summary: Decide verification case
+      operationId: decide_verification_case
+      tags:
+      - platform-owner
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerificationDecision'
+  /platform/market-configs:
+    get:
+      summary: List market configs
+      operationId: list_market_configs
+      tags:
+      - platform-owner
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/CollectionMeta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      x-required-permission: platform.config.manage
+  /platform/market-configs/{marketCode}:
+    put:
+      summary: Upsert market config
+      operationId: upsert_market_config
+      tags:
+      - platform-owner
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - name: marketCode
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MarketConfig'
+      x-required-permission: platform.config.manage
+  /platform/feature-flags:
+    get:
+      summary: List feature flags
+      operationId: list_feature_flags
+      tags:
+      - platform-owner
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/CollectionMeta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      x-required-permission: platform.flags.manage
+  /platform/feature-flags/{key}:
+    put:
+      summary: Update feature flag or kill switch
+      operationId: update_feature_flag_or_kill_switch
+      tags:
+      - platform-owner
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - name: key
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeatureFlagUpdate'
+      x-required-permission: platform.flags.manage
+  /platform/settings:
+    get:
+      summary: List platform settings
+      operationId: list_platform_settings
+      tags:
+      - platform-owner
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/CollectionMeta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      x-required-permission: platform.config.manage
+  /platform/settings/{key}:
+    put:
+      summary: Update platform setting versioned
+      operationId: update_platform_setting_versioned
+      tags:
+      - platform-owner
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - name: key
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlatformSettingUpdate'
+      x-required-permission: platform.config.manage
+  /platform/monitoring/health:
+    get:
+      summary: Integration and system health
+      operationId: integration_and_system_health
+      tags:
+      - platform-owner
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      x-required-permission: platform.monitoring.read
+  /platform/monitoring/queues:
+    get:
+      summary: Queue and outbox lag
+      operationId: queue_and_outbox_lag
+      tags:
+      - platform-owner
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      x-required-permission: platform.monitoring.read
+  /platform/monitoring/metrics:
+    get:
+      summary: Business and reliability metrics
+      operationId: business_and_reliability_metrics
+      tags:
+      - platform-owner
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      x-required-permission: platform.monitoring.read
+  /platform/jobs/{id}/retry:
+    post:
+      summary: Retry dead-letter job
+      operationId: retry_dead_letter_job
+      tags:
+      - platform-owner
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      x-required-permission: platform.monitoring.read
+  /platform/app-releases:
+    get:
+      summary: List app releases
+      operationId: list_app_releases
+      tags:
+      - platform-owner
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/CollectionMeta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      x-required-permission: platform.lifecycle.manage
+    post:
+      summary: Create app release
+      operationId: create_app_release
+      tags:
+      - platform-owner
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppReleaseCreate'
+      x-required-permission: platform.lifecycle.manage
+  /platform/app-releases/{id}/rollout:
+    post:
+      summary: Change rollout or halt release
+      operationId: change_rollout_or_halt_release
+      tags:
+      - platform-owner
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RolloutUpdate'
+      x-required-permission: platform.lifecycle.manage
+  /platform/audit-logs:
+    get:
+      summary: Query audit logs
+      operationId: query_audit_logs
+      tags:
+      - platform-owner
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/CollectionMeta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+  /platform/disputes:
+    get:
+      summary: List disputes
+      operationId: list_disputes
+      tags:
+      - platform-owner
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/CollectionMeta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+  /platform/disputes/{id}/decision:
+    post:
+      summary: Decide dispute
+      operationId: decide_dispute
+      tags:
+      - platform-owner
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id002
+        '403': *id003
+        '404': *id004
+        '409': *id005
+        '422': *id006
+        '429': *id007
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerificationDecision'
+  # --- v1.2 Part III (Sections 39-46): Product Owners, Customer Buyers, driver extensions ---
+  /config/languages:
+    get:
+      summary: List interface languages for a market
+      operationId: list_interface_languages
+      tags:
+      - platform-config
+      x-required-permission: config.languages.read
+      description: Market-config driven (v1.2 Sec. 39.3/50.7); Hebrew (he/iw) is always excluded from selectors and language-management surfaces.
+      parameters:
+      - in: query
+        name: market
+        required: false
+        schema:
+          type: string
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/CollectionMeta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /discovery/search:
+    get:
+      summary: Search published catalog items and services
+      operationId: discovery_search
+      tags:
+      - customer-buyers
+      x-required-permission: discovery.read
+      parameters:
+      - in: query
+        name: q
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: category_code
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: market
+        required: false
+        schema:
+          type: string
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/CollectionMeta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /merchant/storefront:
+    get:
+      summary: Read active Product Owner storefront
+      operationId: get_merchant_storefront
+      tags:
+      - product-owners
+      x-required-permission: merchant.storefront.read
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    patch:
+      summary: Update storefront settings
+      operationId: update_merchant_storefront
+      tags:
+      - product-owners
+      x-required-permission: merchant.storefront.update
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StorefrontUpdate'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /merchant/catalog/items:
+    get:
+      summary: List catalog items in organization scope
+      operationId: list_merchant_catalog_items
+      tags:
+      - product-owners
+      x-required-permission: catalog.read
+      parameters:
+      - in: query
+        name: status
+        required: false
+        schema:
+          type: string
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/CollectionMeta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    post:
+      summary: Create catalog item (draft)
+      operationId: create_merchant_catalog_item
+      tags:
+      - product-owners
+      x-required-permission: catalog.create
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CatalogItemCreate'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /merchant/catalog/items/{id}:
+    patch:
+      summary: Update permitted catalog item fields
+      operationId: update_merchant_catalog_item
+      tags:
+      - product-owners
+      x-required-permission: catalog.update
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CatalogItemUpdate'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /merchant/catalog/items/{id}/publish:
+    post:
+      summary: Publish catalog item after validation
+      operationId: publish_merchant_catalog_item
+      tags:
+      - product-owners
+      x-required-permission: catalog.publish
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /merchant/inventory:
+    get:
+      summary: Read stock and reservation state
+      operationId: list_merchant_inventory
+      tags:
+      - product-owners
+      x-required-permission: inventory.read
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/CollectionMeta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /merchant/inventory/adjustments:
+    post:
+      summary: Record stock adjustment as a movement
+      operationId: create_inventory_adjustment
+      tags:
+      - product-owners
+      x-required-permission: inventory.adjust
+      description: Stock changes are movement records, never silent overwrites (v1.2 Sec. 42.6).
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InventoryAdjustment'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /merchant/orders:
+    get:
+      summary: List merchant (commerce) orders
+      operationId: list_merchant_orders
+      tags:
+      - product-owners
+      x-required-permission: merchant.orders.read
+      parameters:
+      - in: query
+        name: status
+        required: false
+        schema:
+          type: string
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/CollectionMeta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /merchant/orders/{id}:
+    get:
+      summary: Read merchant order detail
+      operationId: get_merchant_order
+      tags:
+      - product-owners
+      x-required-permission: merchant.orders.read
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /merchant/orders/{id}/accept:
+    post:
+      summary: Accept merchant order
+      operationId: merchant_order_accept
+      tags:
+      - product-owners
+      x-required-permission: merchant.orders.manage
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MerchantOrderDecision'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /merchant/orders/{id}/reject:
+    post:
+      summary: Reject merchant order with policy reason (releases reservations)
+      operationId: merchant_order_reject
+      tags:
+      - product-owners
+      x-required-permission: merchant.orders.manage
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MerchantOrderDecision'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /merchant/orders/{id}/ready:
+    post:
+      summary: Mark merchant order ready for handoff
+      operationId: merchant_order_ready
+      tags:
+      - product-owners
+      x-required-permission: merchant.orders.manage
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MerchantOrderDecision'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /merchant/orders/{id}/fulfill:
+    post:
+      summary: 'Fulfill: hand off to carrier, creating shipment + delivery job'
+      operationId: merchant_order_fulfill
+      tags:
+      - product-owners
+      x-required-permission: merchant.orders.manage
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MerchantOrderDecision'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /merchant/finance/settlements:
+    get:
+      summary: Read merchant settlement records
+      operationId: list_merchant_settlements
+      tags:
+      - product-owners
+      x-required-permission: merchant.finance.read
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/CollectionMeta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /customer/carts:
+    post:
+      summary: Create cart
+      operationId: create_customer_cart
+      tags:
+      - customer-buyers
+      x-required-permission: customer.cart.create
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CartCreate'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /customer/carts/{id}:
+    get:
+      summary: Read own cart
+      operationId: get_customer_cart
+      tags:
+      - customer-buyers
+      x-required-permission: customer.cart.read
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /customer/carts/{id}/items:
+    post:
+      summary: Add item to cart after availability validation
+      operationId: add_customer_cart_item
+      tags:
+      - customer-buyers
+      x-required-permission: customer.cart.update
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CartItemAdd'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /customer/checkout-sessions:
+    post:
+      summary: Create idempotent checkout session (reserves stock, creates order + payment intent)
+      operationId: create_checkout_session
+      tags:
+      - customer-buyers
+      x-required-permission: customer.checkout.create
+      description: Totals show currency/taxes/fees before confirmation; no card data in DDI (v1.2 Sec. 43.6).
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckoutSessionCreate'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /customer/orders:
+    get:
+      summary: List own commerce orders
+      operationId: list_customer_orders
+      tags:
+      - customer-buyers
+      x-required-permission: customer.orders.read
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/CollectionMeta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /customer/orders/{id}:
+    get:
+      summary: Read authorized own order projection
+      operationId: get_customer_order
+      tags:
+      - customer-buyers
+      x-required-permission: customer.orders.read
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /driver/earnings:
+    get:
+      summary: Read job-linked driver earning records
+      operationId: list_driver_earnings
+      tags:
+      - delivery-drivers
+      x-required-permission: driver.earnings.read
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/CollectionMeta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /driver/inspections:
+    get:
+      summary: List own vehicle inspections
+      operationId: list_driver_inspections
+      tags:
+      - delivery-drivers
+      x-required-permission: driver.inspections.read
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/CollectionMeta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    post:
+      summary: Submit pre-trip vehicle inspection
+      operationId: submit_driver_inspection
+      tags:
+      - delivery-drivers
+      x-required-permission: driver.inspections.create
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InspectionCreate'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /assignments/{id}/incidents:
+    post:
+      summary: Record assignment incident or failed delivery
+      operationId: create_assignment_incident
+      tags:
+      - delivery-drivers
+      x-required-permission: driver.incidents.create
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignmentIncidentCreate'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /customer/addresses:
+    get:
+      summary: List saved addresses
+      operationId: list_customer_addresses
+      tags:
+      - customer-buyers
+      x-required-permission: customer.addresses.read
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/CollectionMeta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    post:
+      summary: Save address
+      operationId: create_customer_address
+      tags:
+      - customer-buyers
+      x-required-permission: customer.addresses.create
+      parameters:
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddressCreate'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /customer/addresses/{id}:
+    patch:
+      summary: Update saved address
+      operationId: update_customer_address
+      tags:
+      - customer-buyers
+      x-required-permission: customer.addresses.update
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddressCreate'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    delete:
+      summary: Delete saved address
+      operationId: delete_customer_address
+      tags:
+      - customer-buyers
+      x-required-permission: customer.addresses.delete
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /customer/orders/{id}/support-cases:
+    post:
+      summary: Open support case for own order
+      operationId: create_order_support_case
+      tags:
+      - customer-buyers
+      x-required-permission: customer.support.create
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupportCaseCreate'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /customer/orders/{id}/reviews:
+    post:
+      summary: Submit permitted review for delivered order
+      operationId: create_order_review
+      tags:
+      - customer-buyers
+      x-required-permission: customer.reviews.create
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewCreate'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /customer/orders/{id}/refund-requests:
+    post:
+      summary: Request refund for own order
+      operationId: create_order_refund_request
+      tags:
+      - customer-buyers
+      x-required-permission: customer.refunds.request
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WorkspaceType'
+      - $ref: '#/components/parameters/OrganizationId'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/ClientVersion'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefundRequestCreate'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: OIDC access token (9.1/30.3); identity derived server-side, never client-supplied user id
+  parameters:
+    WorkspaceType:
+      name: X-Workspace-Type
+      in: header
+      required: false
+      schema:
+        type: string
+        enum:
+        - services
+        - driver
+        - customer
+        - platform
+    OrganizationId:
+      name: X-Organization-Id
+      in: header
+      required: false
+      description: Required for organization-scoped operations; validated against membership (9.2)
+      schema: &id008
+        type: string
+        format: uuid
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      schema: *id008
+    ClientVersion:
+      name: X-Client-Version
+      in: header
+      required: false
+      schema: &id009
+        type: string
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Required for designated commands (9.8); reuse with different body => 409
+      schema:
+        type: string
+        minLength: 8
+        maxLength: 200
+  responses:
+    BadRequest:
+      description: Malformed request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: Missing/invalid auth
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: Not authorized / ENTITLEMENT_REQUIRED / QUOTA_EXCEEDED
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Not found or not visible (cross-tenant hidden, 9.4)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Conflict:
+      description: State/idempotency conflict
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unprocessable:
+      description: Domain validation failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    TooManyRequests:
+      description: Rate limited
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    Meta:
+      type: object
+      additionalProperties: false
+      properties:
+        request_id: *id008
+      required:
+      - request_id
+    CollectionMeta:
+      type: object
+      additionalProperties: false
+      properties:
+        request_id: *id008
+        next_cursor:
+          type:
+          - string
+          - 'null'
+        has_more:
+          type: boolean
+    Error:
+      type: object
+      additionalProperties: false
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          properties:
+            code: *id009
+            message: *id009
+            details:
+              type: object
+              additionalProperties: true
+        meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - error
+      - meta
+    Resource:
+      type: object
+      additionalProperties: true
+      properties:
+        id: *id008
+        status: *id009
+        version:
+          type: integer
+        created_at: &id010
+          type: string
+          format: date-time
+        updated_at: *id010
+    WorkspaceResolveRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        workspace_type:
+          type: string
+          enum:
+          - services
+          - driver
+          - customer
+          - platform
+        organization_id: *id008
+    OrganizationCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        type: *id009
+        legal_name: *id009
+        display_name: *id009
+        country_code:
+          type: string
+          minLength: 2
+          maxLength: 2
+    InvitationCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        email:
+          type: string
+          format: email
+        role_key: *id009
+    MemberUpdate:
+      type: object
+      additionalProperties: false
+      properties:
+        status: *id009
+        role_key: *id009
+    ServiceCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        name: *id009
+        description: *id009
+        category_code: *id009
+        quote_mode:
+          type: string
+          enum:
+          - MANUAL
+          - AUTOMATIC
+          - HYBRID
+    CargoCreate:
+      type: object
+      additionalProperties: false
+      required:
+      - category_code
+      - description
+      - items
+      - currency_code
+      properties:
+        category_code: *id009
+        description: *id009
+        currency_code:
+          type: string
+          minLength: 3
+          maxLength: 3
+        items:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              description: *id009
+              quantity:
+                type: integer
+                minimum: 1
+              weight_kg: &id011
+                type: string
+                pattern: ^-?[0-9]+(\.[0-9]{1,4})?$
+                description: Decimal string, never JSON float (9.1)
+              dimensions_cm:
+                type: object
+                additionalProperties: false
+                properties:
+                  length: *id011
+                  width: *id011
+                  height: *id011
+              packaging_code: *id009
+        requirements:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              type: *id009
+              value: {}
+        pickup:
+          type: object
+          additionalProperties: false
+          properties:
+            address_id: *id008
+            contact_id: *id008
+        destination:
+          type: object
+          additionalProperties: false
+          properties:
+            address_id: *id008
+            contact_id: *id008
+        schedule:
+          type: object
+          additionalProperties: false
+          properties:
+            pickup_from: *id010
+            pickup_until: *id010
+            delivery_deadline: *id010
+    CargoValidateRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        service_id: *id008
+        vehicle_id: *id008
+    OrderCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        cargo_profile_id: *id008
+        provider_profile_id: *id008
+        service_id: *id008
+        currency_code: *id009
+    QuoteCreate:
+      type: object
+      additionalProperties: false
+      required:
+      - currency_code
+      - valid_until
+      - lines
+      properties:
+        currency_code: *id009
+        valid_until: *id010
+        lines:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              code: *id009
+              description: *id009
+              quantity: *id011
+              unit_amount: *id011
+        tax_lines:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              code: *id009
+              amount: *id011
+        assumptions:
+          type: array
+          items: *id009
+        exclusions:
+          type: array
+          items: *id009
+    ReasonRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        reason_code: *id009
+        reason: *id009
+    DeliveryJobCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        job_type: *id009
+        scheduled_from: *id010
+        scheduled_until: *id010
+    AssignmentCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        driver_id: *id008
+        vehicle_id: *id008
+        offer_expires_at: *id010
+        scheduled_start_at: *id010
+        dispatch_mode:
+          type: string
+          enum:
+          - MANUAL
+          - ASSISTED
+          - AUTOMATIC
+        decision_reason: *id009
+    AvailabilityUpdate:
+      type: object
+      additionalProperties: false
+      properties:
+        status:
+          type: string
+          enum:
+          - AVAILABLE
+          - UNAVAILABLE
+        starts_at: *id010
+        ends_at: *id010
+        zone_id: *id008
+    TrackingBatch:
+      type: object
+      additionalProperties: false
+      properties:
+        events:
+          type: array
+          minItems: 1
+          maxItems: 500
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              client_event_id: *id009
+              shipment_id: *id008
+              event_type: *id009
+              latitude:
+                type: number
+              longitude:
+                type: number
+              accuracy_m:
+                type: number
+              recorded_at: *id010
+    PodCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        outcome: *id009
+        recipient_name: *id009
+        verification_method:
+          type: string
+          enum:
+          - OTP
+          - SIGNATURE
+          - PHOTO
+          - PIN
+          - NONE
+        otp_challenge_id: *id008
+        condition_code: *id009
+        notes: *id009
+        evidence_document_ids:
+          type: array
+          items: *id008
+        client_recorded_at: *id010
+    IncidentCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        shipment_id: *id008
+        delivery_job_id: *id008
+        category: *id009
+        severity: *id009
+        description: *id009
+    SyncBatch:
+      type: object
+      additionalProperties: false
+      properties:
+        device_id: *id008
+        operations:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              client_operation_id: *id009
+              operation_type: *id009
+              payload:
+                type: object
+                additionalProperties: true
+              client_recorded_at: *id010
+    PaymentIntentCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        order_id: *id008
+        amount: *id011
+        currency_code: *id009
+        provider_key: *id009
+    UploadSessionCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        mime_type: *id009
+        size_bytes:
+          type: integer
+          minimum: 1
+        checksum_sha256: *id009
+        purpose: *id009
+    DeviceCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        client_device_id: *id009
+        platform:
+          type: string
+          enum:
+          - ANDROID
+          - IOS
+          - WEB
+        app_version: *id009
+        os_version: *id009
+        push_token: *id009
+    PushTokenUpdate:
+      type: object
+      additionalProperties: false
+      properties:
+        push_token: *id009
+    PlayPurchaseVerify:
+      type: object
+      additionalProperties: false
+      properties:
+        purchase_token: *id009
+        product_id: *id009
+    ConsentCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        consent_type: *id009
+        version: *id009
+        granted:
+          type: boolean
+        source: *id009
+    NotificationPreferences:
+      type: object
+      additionalProperties: false
+      properties:
+        preferences:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              category: *id009
+              channel: *id009
+              enabled:
+                type: boolean
+              quiet_start: *id009
+              quiet_end: *id009
+    VerificationDecision:
+      type: object
+      additionalProperties: false
+      properties:
+        decision:
+          type: string
+          enum:
+          - APPROVED
+          - REJECTED
+          - CHANGES_REQUESTED
+        reason: *id009
+    MarketConfig:
+      type: object
+      additionalProperties: false
+      properties:
+        country_code: *id009
+        currencies:
+          type: array
+          items: *id009
+        languages:
+          type: array
+          items: *id009
+        tax_profile:
+          type: object
+          additionalProperties: true
+        feature_overrides:
+          type: object
+          additionalProperties: true
+        residency_region: *id009
+        is_active:
+          type: boolean
+    FeatureFlagUpdate:
+      type: object
+      additionalProperties: false
+      properties:
+        value: {}
+        rules:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              scope_type: *id009
+              scope_id: *id009
+              percentage:
+                type: integer
+                minimum: 0
+                maximum: 100
+              value: {}
+        reason: *id009
+    PlatformSettingUpdate:
+      type: object
+      additionalProperties: false
+      properties:
+        value: {}
+        change_reason: *id009
+    AppReleaseCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        platform: *id009
+        version_name: *id009
+        version_code:
+          type: integer
+        channel: *id009
+        min_supported_version_code:
+          type: integer
+        release_notes: *id009
+    RolloutUpdate:
+      type: object
+      additionalProperties: false
+      properties:
+        status:
+          type: string
+          enum:
+          - ROLLOUT
+          - HALTED
+          - COMPLETED
+        rollout_percentage:
+          type: integer
+          minimum: 0
+          maximum: 100
+        reason: *id009
+
+    # --- v1.2 Part III request schemas ---
+    StorefrontUpdate:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+        status:
+          type: string
+          enum: [DRAFT, PUBLISHED, PAUSED, ARCHIVED]
+        opening_hours:
+          type: object
+          additionalProperties: true
+    CatalogItemCreate:
+      type: object
+      additionalProperties: false
+      required: [name, price]
+      properties:
+        name:
+          type: string
+        kind:
+          type: string
+          enum: [PRODUCT, SERVICE]
+        description:
+          type: string
+        category_code:
+          type: string
+        price:
+        type: string
+        pattern: '^-?[0-9]+(\.[0-9]{1,4})?$'
+        description: Decimal-string money; never a JSON number.
+        currency_code:
+          type: string
+          pattern: '^[A-Z]{3}$'
+    CatalogItemUpdate:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        price:
+        type: string
+        pattern: '^-?[0-9]+(\.[0-9]{1,4})?$'
+        description: Decimal-string money; never a JSON number.
+        status:
+          type: string
+          enum: [DRAFT, PUBLISHED, PAUSED, ARCHIVED]
+    InventoryAdjustment:
+      type: object
+      additionalProperties: false
+      required: [catalog_item_id, delta]
+      properties:
+        catalog_item_id:
+          type: string
+          format: uuid
+        delta:
+          type: integer
+          description: Non-zero; recorded as a stock movement with actor + reason (Sec. 42.6).
+        reason:
+          type: string
+    MerchantOrderDecision:
+      type: object
+      additionalProperties: false
+      properties:
+        reason:
+          type: string
+    CartCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        market:
+          type: string
+    CartItemAdd:
+      type: object
+      additionalProperties: false
+      required: [catalog_item_id, quantity]
+      properties:
+        catalog_item_id:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+          minimum: 1
+    CheckoutSessionCreate:
+      type: object
+      additionalProperties: false
+      required: [cart_id]
+      properties:
+        cart_id:
+          type: string
+          format: uuid
+        delivery_address:
+          type: string
+        delivery_address_id:
+          type: string
+          format: uuid
+        payment_method_ref:
+          type: string
+          description: External-provider reference only; never card data (Sec. 43.6).
+    AddressCreate:
+      type: object
+      additionalProperties: false
+      required: [line1, city, country_code]
+      properties:
+        label:
+          type: string
+        line1:
+          type: string
+        line2:
+          type: string
+        city:
+          type: string
+        postal_code:
+          type: string
+        country_code:
+          type: string
+          pattern: '^[A-Z]{2}$'
+        latitude:
+          type: number
+        longitude:
+          type: number
+    SupportCaseCreate:
+      type: object
+      additionalProperties: false
+      required: [category, message]
+      properties:
+        category:
+          type: string
+        message:
+          type: string
+    ReviewCreate:
+      type: object
+      additionalProperties: false
+      required: [rating]
+      properties:
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        comment:
+          type: string
+    RefundRequestCreate:
+      type: object
+      additionalProperties: false
+      required: [reason]
+      properties:
+        reason:
+          type: string
+        amount:
+        type: string
+        pattern: '^-?[0-9]+(\.[0-9]{1,4})?$'
+        description: Decimal-string money; never a JSON number.
+    InspectionCreate:
+      type: object
+      additionalProperties: false
+      required: [vehicle_id, result]
+      properties:
+        vehicle_id:
+          type: string
+          format: uuid
+        result:
+          type: string
+          enum: [PASS, PASS_WITH_DEFECTS, FAIL]
+        defects:
+          type: array
+          items:
+            type: string
+        odometer_km:
+          type: integer
+          minimum: 0
+        evidence_refs:
+          type: array
+          items:
+            type: string
+    AssignmentIncidentCreate:
+      type: object
+      additionalProperties: false
+      required: [category]
+      properties:
+        category:
+          type: string
+          enum: [FAILED_DELIVERY, DAMAGE, SAFETY, VEHICLE, CUSTOMER_UNAVAILABLE, OTHER]
+        description:
+          type: string
+        evidence_refs:
+          type: array
+          items:
+            type: string

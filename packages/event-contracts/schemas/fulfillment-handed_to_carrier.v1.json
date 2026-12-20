@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ddi/events/fulfillment.handed_to_carrier/v1",
+  "title": "fulfillment.handed_to_carrier",
+  "allOf": [
+    {
+      "$ref": "event-envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "fulfillment.handed_to_carrier"
+        },
+        "event_version": {
+          "const": 1
+        },
+        "producer": {
+          "const": "fulfillment"
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "IDs and status fields only (v1.2 Sec. 42.5/43.5 privacy-minimized; no payment credentials, customer PII, or raw driver location). Extend additively within v1, breaking change = v2.",
+          "properties": {
+            "organization_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "commerce_order_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "shipment_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "delivery_job_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "status": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

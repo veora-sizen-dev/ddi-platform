@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Permission inventory: spec §34.3. ONLY permissions listed there appear here.
+  Deliberately ABSENT (do not add without updating §34.3, the Play Data safety
+  form, and the privacy policy):
+  - ACCESS_BACKGROUND_LOCATION: avoided by design; active-trip tracking runs
+    in a foreground service (§31.7).
+  - Broad storage (READ/WRITE_EXTERNAL_STORAGE, MANAGE_EXTERNAL_STORAGE):
+    scoped storage / photo picker only.
+  - RECEIVE_BOOT_COMPLETED: WorkManager reschedules sync without it.
+  Runtime permissions (notifications, location, camera) are requested in
+  context after an in-app disclosure, never at first launch (§34.3) — the
+  request flows themselves are not wired in this scaffold.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- API + offline sync (§13, §31.6). Install-time. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- Assignment offers / alerts. Runtime; ask after value is explained. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Navigation + tracking during an active trip only (§31.7).
+         Runtime; ask in context at first active trip. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+
+    <!-- Active-trip tracking foreground service (§31.7). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+
+    <!-- Pickup / POD evidence capture and barcode scan (§31.8).
+         Runtime; ask at first capture. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+
+    <!-- Optional biometric app lock (§31.12). Opt-in. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+
+    <application
+        android:name=".DdiApplication"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@drawable/ic_launcher_foreground"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Ddi"
+        tools:targetApi="31">
+
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|locale|layoutDirection|fontScale"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!--
+              Verified App Links (§31.3) are NOT declared yet: they need the
+              real production host + assetlinks.json. Routes /jobs/{id},
+              /assignments/{id}/offer, /shipments/{id}, /documents/{id} are
+              modeled in feature/navigation and must re-authorize server-side.
+            -->
+        </activity>
+
+        <!-- Active-trip tracking (§31.7). Started only while a trip is active,
+             with a persistent notification; stops on completion/offline. -->
+        <service
+            android:name=".core.sync.TrackingForegroundService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
+    </application>
+</manifest>

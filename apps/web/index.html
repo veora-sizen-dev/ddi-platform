@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DDI — Delivery Drivers Infrastructure</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header>
+  <div><h1>DDI</h1><p>Delivery Drivers Infrastructure — three-sided logistics SaaS</p></div>
+  <div class="controls">
+    <label>Acting as (dev identity)
+      <select id="identity">
+        <option value="user-customer">Lina — Customer</option>
+        <option value="user-org-owner">Amine — Services Owner (Atlas)</option>
+        <option value="user-dispatcher">Sara — Dispatcher</option>
+        <option value="user-driver">Karim — Driver</option>
+        <option value="user-driver-expired">Omar — Driver (expired licence)</option>
+        <option value="user-finance">Yacine — Finance</option>
+        <option value="user-platform-owner">Platform Owner</option>
+        <option value="user-other-owner">Other Tenant Owner</option>
+      </select></label>
+    <label>Language <select id="language"><option value="en">English</option><option value="ar">العربية</option><option value="fr">Français</option></select></label>
+  </div>
+</header>
+<nav id="tabs" role="tablist">
+  <button data-ws="customer" class="active">Customers &amp; Buyers</button>
+  <button data-ws="services">Product Owners</button>
+  <button data-ws="driver">Delivery Drivers</button>
+  <button data-ws="platform">Platform Owner Dev Environment</button>
+</nav>
+<main>
+  <section id="ws-customer" class="ws active">
+    <h2>Customer workspace <small>CU-003…CU-010</small></h2>
+    <div class="grid">
+      <article><h3>Published services</h3><div id="services"></div>
+        <button data-act="loadServices">Refresh services</button></article>
+      <article><h3>Cargo request (CU-005)</h3>
+        <label>Category <select id="cargoCategory"><option>FURNITURE</option><option>PARCEL</option><option>PALLET</option><option>APPLIANCE</option><option>HAZARDOUS_UNLICENSED</option></select></label>
+        <label>Description <input id="cargoDesc" value="Dining table, protected wrap"></label>
+        <label>Weight (kg) <input id="cargoWeight" type="number" value="42.5" min="0" step="0.1"></label>
+        <label>Pickup <input id="cargoPickup" value="Bab Ezzouar, Algiers"></label>
+        <label>Destination <input id="cargoDest" value="Hydra, Algiers"></label>
+        <button data-act="createOrder">Submit cargo request &amp; order</button></article>
+      <article><h3>My orders &amp; quotes (CU-006…CU-009)</h3><div id="orders"></div>
+        <button data-act="loadOrders">Refresh orders</button></article>
+      <article><h3>Discovery, cart &amp; checkout (v1.2 Sec. 43)</h3><div id="discovery"></div><div id="cart"></div>
+        <label>Coupon code <input id="couponCode" placeholder="WELCOME10"></label>
+        <button data-act="loadDiscovery">Browse products</button>
+        <button data-act="checkout">Checkout cart</button></article>
+      <article><h3>Saved addresses (Sec. 43.1)</h3><div id="addresses"></div>
+        <label>Label <input id="addrLabel" value="Home"></label>
+        <label>Address <input id="addrLine" value="12 Rue Didouche Mourad"></label>
+        <label>City <input id="addrCity" value="Algiers"></label>
+        <button data-act="addAddress">Save address</button>
+        <button data-act="loadAddresses">Refresh addresses</button></article>
+      <article><h3>Support, reviews &amp; refunds (Sec. 43)</h3><div id="customerCare"></div>
+        <label>Commerce order ID <input id="careOrderId" placeholder="Paste order ID from checkout"></label>
+        <label>Subject / reason <input id="careSubject" value="Need help with my order"></label>
+        <label>Rating (1–5, delivered orders) <input id="careRating" type="number" min="1" max="5" value="5"></label>
+        <button data-act="openSupportCase">Open support case</button>
+        <button data-act="submitReview">Submit review</button>
+        <button data-act="requestRefund">Request refund</button>
+        <button data-act="loadSupportCases">My support cases</button></article>
+      <article><h3>My shipments &amp; tracking (CU-009/010)</h3><div id="shipments"></div>
+        <button data-act="loadShipments">Refresh shipments</button></article>
+    </div>
+  </section>
+
+  <section id="ws-services" class="ws">
+    <h2>Product Owners workspace <small>SO-001…SO-015 · v1.2 Sec. 42 catalog, inventory, fulfillment</small></h2>
+    <div class="grid">
+      <article><h3>Orders awaiting quotation (SO-007/012)</h3><div id="ownerOrders"></div>
+        <button data-act="loadOwnerOrders">Refresh</button></article>
+      <article><h3>Dispatch control center (SO-008)</h3><div id="dispatch"></div>
+        <button data-act="loadDispatch">Load unassigned jobs</button></article>
+      <article><h3>Driver &amp; fleet eligibility</h3>
+        <p>Hard constraints run before ranking: licence/document validity, availability, vehicle payload. Expired-licence and under-payload pairs are excluded with reasons.</p>
+        <div id="candidates"></div></article>
+      <article><h3>Catalog &amp; inventory (Sec. 42)</h3><div id="inventory"></div>
+        <button data-act="loadInventory">Refresh inventory</button></article>
+      <article><h3>Merchant orders &amp; fulfillment (Sec. 42.3)</h3><div id="merchantOrders"></div>
+        <button data-act="loadMerchantOrders">Refresh merchant orders</button></article>
+      <article><h3>Settlements (Sec. 42.4 finance)</h3><div id="settlements"></div>
+        <button data-act="loadSettlements">Load settlements</button></article>
+      <article><h3>Refund queue (Sec. 42.1 customer care)</h3><div id="refundQueue"></div>
+        <button data-act="loadRefundQueue">Refresh refund queue</button></article>
+      <article><h3>Promotions / coupons (Sec. 42.1)</h3><div id="coupons"></div>
+        <label>Code <input id="couponNewCode" value="WELCOME15"></label>
+        <label>Percent off <input id="couponPercent" type="number" min="1" max="90" value="15"></label>
+        <button data-act="createCoupon">Create coupon</button>
+        <button data-act="loadCoupons">List coupons</button></article>
+      <article><h3>Entitlements (SaaS plan)</h3><div id="entitlements"></div>
+        <button data-act="loadEntitlements">Check plan &amp; entitlements</button></article>
+    </div>
+  </section>
+
+  <section id="ws-driver" class="ws">
+    <h2>Delivery Drivers workspace <small>DR-001…DR-013 · native Android app in apps/driver-android</small></h2>
+    <div class="grid">
+      <article><h3>My assignments (DR-004/005)</h3><div id="assignments"></div>
+        <button data-act="loadAssignments">Refresh assignments</button>
+        <button data-act="toggleAvailability">Toggle online/offline (DR-003)</button></article>
+      <article><h3>Offline queue (DR-013)</h3>
+        <p>Queue a POD while “offline”; it stays <strong>PENDING_SYNC</strong> until the server acknowledges it via <code>POST /sync/operations</code>. Replays are idempotent.</p>
+        <div id="offlineQueue"></div>
+        <button data-act="syncOffline">Sync queued operations</button></article>
+      <article><h3>Earnings &amp; payouts (Sec. 41.1)</h3><div id="earnings"></div>
+        <button data-act="loadEarnings">Load my earnings</button></article>
+      <article><h3>Vehicle pre-trip inspection (Sec. 41.1)</h3><div id="inspection"></div>
+        <label>Vehicle <select id="inspVehicle"><option value="vehicle-van">Van 16-12345-16</option>
+          <option value="vehicle-small">Small 16-99999-16</option></select></label>
+        <label><input id="inspCritical" type="checkbox"> Critical defect (blocks vehicle)</label>
+        <button data-act="submitInspection">Submit inspection</button>
+        <button data-act="loadLatestInspection">Latest inspection</button></article>
+      <article><h3>Notifications</h3><div id="notifications"></div>
+        <button data-act="loadNotifications">Refresh notifications</button></article>
+    </div>
+  </section>
+
+  <section id="ws-platform" class="ws">
+    <h2>Platform Owner Development Environment <small>PA-001…PA-005 · configuration, administration, monitoring, customization, lifecycle</small></h2>
+    <div class="grid">
+      <article><h3>Operations overview (PA-001/005)</h3><div id="overview"></div>
+        <button data-act="loadOverview">Refresh overview</button></article>
+      <article><h3>Feature flags &amp; customization</h3><div id="flags"></div></article>
+      <article><h3>Markets / country policy (PA-003)</h3><div id="markets"></div></article>
+      <article><h3>Lifecycle &amp; config</h3><div id="lifecycle"></div>
+        <button data-act="toggleMaintenance">Toggle maintenance mode</button>
+        <button data-act="loadAudit">View audit + outbox</button>
+        <div id="audit"></div></article>
+    </div>
+  </section>
+
+  <section class="log"><h3>API activity</h3><pre id="log" aria-live="polite"></pre></section>
+</main>
+<footer>Foundation build (PH-0/PH-1 vertical slice) from DDI Technical Specification v1.1.0-draft. Dev identity header only — production requires OIDC (ADR-005). See docs/IMPLEMENTATION_STATUS.md.</footer>
+<script src="/app.js"></script>
+</body></html>

@@ -1,0 +1,57 @@
+# GitHub Actions CI skeleton (Section 36.3). Copy to .github/workflows/ci.yml
+# at repo root when the root workstream lands it (kept here to respect ownership).
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  contracts-and-db:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env: { POSTGRES_DB: ddi_ci, POSTGRES_USER: ddi, POSTGRES_PASSWORD: ci-only }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ddi" --health-interval 5s
+          --health-timeout 3s --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Validate OpenAPI + AsyncAPI YAML parse and operation IDs
+        run: |
+          pip install pyyaml
+          python3 - <<'PY'
+          import yaml, collections
+          api = yaml.safe_load(open("packages/api-contracts/openapi.yaml"))
+          assert api["openapi"].startswith("3.1")
+          ids = [o["operationId"] for p in api["paths"].values() for o in p.values()]
+          assert len(ids) == len(set(ids)), "duplicate operationId"
+          yaml.safe_load(open("packages/event-contracts/asyncapi.yaml"))
+          yaml.safe_load(open("infrastructure/docker-compose.yml"))
+          print(f"openapi paths={len(api['paths'])} ops={len(ids)}")
+          PY
+      # TODO(app workstream): replace parse check with a full OpenAPI validator
+      # + breaking-change diff vs main (9.9/30.2), e.g. oasdiff/redocly.
+      - name: Migration dry run on ephemeral PostGIS (32.8)
+        env: { PGPASSWORD: ci-only }
+        run: |
+          for f in database/migrations/*.sql database/seeds/*.sql; do
+            psql -h localhost -U ddi -d ddi_ci -v ON_ERROR_STOP=1 -f "$f"
+          done
+      - name: Secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+  app: # placeholder until apps/ + modules/ land; keep required-check name stable
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lint, unit tests, build, SBOM, dependency/container scan (36.3)
+        run: echo "TODO wire NestJS/Android lint+test+build+SBOM here"
+  # CD (36.4): staging auto-deploy on main, smoke/E2E, blue-green or canary API,
+  # expand/contract migrations, Play staged rollout 1/5/20/50/100 with halt criteria.
+  # Signing keys only via secure signing step / secret manager, never in repo.

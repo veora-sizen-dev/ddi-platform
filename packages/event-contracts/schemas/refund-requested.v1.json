@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ddi/events/refund.requested/v1",
+  "title": "refund.requested",
+  "allOf": [
+    {
+      "$ref": "event-envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "refund.requested"
+        },
+        "event_version": {
+          "const": 1
+        },
+        "producer": {
+          "const": "finance"
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "IDs and status fields only (v1.2 Sec. 42.5/43.5 privacy-minimized; no payment credentials, customer PII, or raw driver location). Extend additively within v1, breaking change = v2.",
+          "properties": {
+            "refund_request_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "commerce_order_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "organization_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "customer_user_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "status": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

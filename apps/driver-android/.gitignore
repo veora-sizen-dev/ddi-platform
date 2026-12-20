@@ -1,0 +1,12 @@
+*.iml
+.gradle/
+build/
+app/build/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+# Signing material must never be committed (spec §31.12).
+*.jks
+*.keystore
+keystore.properties

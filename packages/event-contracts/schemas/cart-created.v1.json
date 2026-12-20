@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ddi/events/cart.created/v1",
+  "title": "cart.created",
+  "allOf": [
+    {
+      "$ref": "event-envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "cart.created"
+        },
+        "event_version": {
+          "const": 1
+        },
+        "producer": {
+          "const": "commerce"
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "IDs and status fields only (v1.2 Sec. 42.5/43.5 privacy-minimized; no payment credentials, customer PII, or raw driver location). Extend additively within v1, breaking change = v2.",
+          "properties": {
+            "cart_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "customer_user_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "status": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

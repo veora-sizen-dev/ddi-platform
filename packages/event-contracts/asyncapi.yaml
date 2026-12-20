@@ -1,0 +1,699 @@
+asyncapi: 3.0.0
+info:
+  title: DDI Domain Events
+  version: 1.0.0-proposed
+  description: Section 10 + Part II + v1.2 Part III (Sections 41.4/42.5/43.5). At-least-once, idempotent consumers, ordering per aggregate only, DLQ + bounded backoff
+    (10.4). Transport TBD by ADR-007 (outbox relay first).
+channels:
+  organization.created:
+    address: ddi.events.organization.created
+    messages:
+      organization_created:
+        $ref: '#/components/messages/organization_created'
+  organization.verification_submitted:
+    address: ddi.events.organization.verification_submitted
+    messages:
+      organization_verification_submitted:
+        $ref: '#/components/messages/organization_verification_submitted'
+  organization.verified:
+    address: ddi.events.organization.verified
+    messages:
+      organization_verified:
+        $ref: '#/components/messages/organization_verified'
+  service.published:
+    address: ddi.events.service.published
+    messages:
+      service_published:
+        $ref: '#/components/messages/service_published'
+  service.paused:
+    address: ddi.events.service.paused
+    messages:
+      service_paused:
+        $ref: '#/components/messages/service_paused'
+  cargo.created:
+    address: ddi.events.cargo.created
+    messages:
+      cargo_created:
+        $ref: '#/components/messages/cargo_created'
+  cargo.validated:
+    address: ddi.events.cargo.validated
+    messages:
+      cargo_validated:
+        $ref: '#/components/messages/cargo_validated'
+  quote.issued:
+    address: ddi.events.quote.issued
+    messages:
+      quote_issued:
+        $ref: '#/components/messages/quote_issued'
+  quote.accepted:
+    address: ddi.events.quote.accepted
+    messages:
+      quote_accepted:
+        $ref: '#/components/messages/quote_accepted'
+  booking.confirmed:
+    address: ddi.events.booking.confirmed
+    messages:
+      booking_confirmed:
+        $ref: '#/components/messages/booking_confirmed'
+  shipment.created:
+    address: ddi.events.shipment.created
+    messages:
+      shipment_created:
+        $ref: '#/components/messages/shipment_created'
+  delivery_job.created:
+    address: ddi.events.delivery_job.created
+    messages:
+      delivery_job_created:
+        $ref: '#/components/messages/delivery_job_created'
+  assignment.offered:
+    address: ddi.events.assignment.offered
+    messages:
+      assignment_offered:
+        $ref: '#/components/messages/assignment_offered'
+  assignment.accepted:
+    address: ddi.events.assignment.accepted
+    messages:
+      assignment_accepted:
+        $ref: '#/components/messages/assignment_accepted'
+  assignment.expired:
+    address: ddi.events.assignment.expired
+    messages:
+      assignment_expired:
+        $ref: '#/components/messages/assignment_expired'
+  shipment.picked_up:
+    address: ddi.events.shipment.picked_up
+    messages:
+      shipment_picked_up:
+        $ref: '#/components/messages/shipment_picked_up'
+  trip.started:
+    address: ddi.events.trip.started
+    messages:
+      trip_started:
+        $ref: '#/components/messages/trip_started'
+  tracking.location_received:
+    address: ddi.events.tracking.location_received
+    messages:
+      tracking_location_received:
+        $ref: '#/components/messages/tracking_location_received'
+  shipment.delayed:
+    address: ddi.events.shipment.delayed
+    messages:
+      shipment_delayed:
+        $ref: '#/components/messages/shipment_delayed'
+  delivery_attempt.failed:
+    address: ddi.events.delivery_attempt.failed
+    messages:
+      delivery_attempt_failed:
+        $ref: '#/components/messages/delivery_attempt_failed'
+  proof_of_delivery.submitted:
+    address: ddi.events.proof_of_delivery.submitted
+    messages:
+      proof_of_delivery_submitted:
+        $ref: '#/components/messages/proof_of_delivery_submitted'
+  shipment.delivered:
+    address: ddi.events.shipment.delivered
+    messages:
+      shipment_delivered:
+        $ref: '#/components/messages/shipment_delivered'
+  payment.authorized:
+    address: ddi.events.payment.authorized
+    messages:
+      payment_authorized:
+        $ref: '#/components/messages/payment_authorized'
+  payment.failed:
+    address: ddi.events.payment.failed
+    messages:
+      payment_failed:
+        $ref: '#/components/messages/payment_failed'
+  refund.completed:
+    address: ddi.events.refund.completed
+    messages:
+      refund_completed:
+        $ref: '#/components/messages/refund_completed'
+  settlement.completed:
+    address: ddi.events.settlement.completed
+    messages:
+      settlement_completed:
+        $ref: '#/components/messages/settlement_completed'
+  dispute.opened:
+    address: ddi.events.dispute.opened
+    messages:
+      dispute_opened:
+        $ref: '#/components/messages/dispute_opened'
+  subscription.activated:
+    address: ddi.events.subscription.activated
+    messages:
+      subscription_activated:
+        $ref: '#/components/messages/subscription_activated'
+  subscription.renewed:
+    address: ddi.events.subscription.renewed
+    messages:
+      subscription_renewed:
+        $ref: '#/components/messages/subscription_renewed'
+  subscription.grace_period:
+    address: ddi.events.subscription.grace_period
+    messages:
+      subscription_grace_period:
+        $ref: '#/components/messages/subscription_grace_period'
+  subscription.on_hold:
+    address: ddi.events.subscription.on_hold
+    messages:
+      subscription_on_hold:
+        $ref: '#/components/messages/subscription_on_hold'
+  subscription.cancelled:
+    address: ddi.events.subscription.cancelled
+    messages:
+      subscription_cancelled:
+        $ref: '#/components/messages/subscription_cancelled'
+  subscription.expired:
+    address: ddi.events.subscription.expired
+    messages:
+      subscription_expired:
+        $ref: '#/components/messages/subscription_expired'
+  entitlement.changed:
+    address: ddi.events.entitlement.changed
+    messages:
+      entitlement_changed:
+        $ref: '#/components/messages/entitlement_changed'
+  device.registered:
+    address: ddi.events.device.registered
+    messages:
+      device_registered:
+        $ref: '#/components/messages/device_registered'
+  device.revoked:
+    address: ddi.events.device.revoked
+    messages:
+      device_revoked:
+        $ref: '#/components/messages/device_revoked'
+  consent.recorded:
+    address: ddi.events.consent.recorded
+    messages:
+      consent_recorded:
+        $ref: '#/components/messages/consent_recorded'
+  account.deletion_requested:
+    address: ddi.events.account.deletion_requested
+    messages:
+      account_deletion_requested:
+        $ref: '#/components/messages/account_deletion_requested'
+  data_export.ready:
+    address: ddi.events.data_export.ready
+    messages:
+      data_export_ready:
+        $ref: '#/components/messages/data_export_ready'
+  feature_flag.changed:
+    address: ddi.events.feature_flag.changed
+    messages:
+      feature_flag_changed:
+        $ref: '#/components/messages/feature_flag_changed'
+  market_config.changed:
+    address: ddi.events.market_config.changed
+    messages:
+      market_config_changed:
+        $ref: '#/components/messages/market_config_changed'
+  platform.config_changed:
+    address: ddi.events.platform.config_changed
+    messages:
+      platform_config_changed:
+        $ref: '#/components/messages/platform_config_changed'
+  app_release.published:
+    address: ddi.events.app_release.published
+    messages:
+      app_release_published:
+        $ref: '#/components/messages/app_release_published'
+  app_release.halted:
+    address: ddi.events.app_release.halted
+    messages:
+      app_release_halted:
+        $ref: '#/components/messages/app_release_halted'
+  tenant.suspended:
+    address: ddi.events.tenant.suspended
+    messages:
+      tenant_suspended:
+        $ref: '#/components/messages/tenant_suspended'
+  notification.created:
+    address: ddi.events.notification.created
+    messages:
+      notification_created:
+        $ref: '#/components/messages/notification_created'
+  document.available:
+    address: ddi.events.document.available
+    messages:
+      document_available:
+        $ref: '#/components/messages/document_available'
+  document.quarantined:
+    address: ddi.events.document.quarantined
+    messages:
+      document_quarantined:
+        $ref: '#/components/messages/document_quarantined'
+  sync.operation_applied:
+    address: ddi.events.sync.operation_applied
+    messages:
+      sync_operation_applied:
+        $ref: '#/components/messages/sync_operation_applied'
+  sync.operation_conflict:
+    address: ddi.events.sync.operation_conflict
+    messages:
+      sync_operation_conflict:
+        $ref: '#/components/messages/sync_operation_conflict'
+  incident.reported:
+    address: ddi.events.incident.reported
+    messages:
+      incident_reported:
+        $ref: '#/components/messages/incident_reported'
+  merchant.verified:
+    address: ddi.events.merchant.verified
+    messages:
+      merchant_verified:
+        $ref: '#/components/messages/merchant_verified'
+  storefront.published:
+    address: ddi.events.storefront.published
+    messages:
+      storefront_published:
+        $ref: '#/components/messages/storefront_published'
+  catalog.item.published:
+    address: ddi.events.catalog.item.published
+    messages:
+      catalog_item_published:
+        $ref: '#/components/messages/catalog_item_published'
+  catalog.item.paused:
+    address: ddi.events.catalog.item.paused
+    messages:
+      catalog_item_paused:
+        $ref: '#/components/messages/catalog_item_paused'
+  inventory.stock_adjusted:
+    address: ddi.events.inventory.stock_adjusted
+    messages:
+      inventory_stock_adjusted:
+        $ref: '#/components/messages/inventory_stock_adjusted'
+  inventory.stock_reserved:
+    address: ddi.events.inventory.stock_reserved
+    messages:
+      inventory_stock_reserved:
+        $ref: '#/components/messages/inventory_stock_reserved'
+  inventory.stock_released:
+    address: ddi.events.inventory.stock_released
+    messages:
+      inventory_stock_released:
+        $ref: '#/components/messages/inventory_stock_released'
+  order.accepted:
+    address: ddi.events.order.accepted
+    messages:
+      order_accepted:
+        $ref: '#/components/messages/order_accepted'
+  order.rejected:
+    address: ddi.events.order.rejected
+    messages:
+      order_rejected:
+        $ref: '#/components/messages/order_rejected'
+  order.ready_for_handoff:
+    address: ddi.events.order.ready_for_handoff
+    messages:
+      order_ready_for_handoff:
+        $ref: '#/components/messages/order_ready_for_handoff'
+  fulfillment.handed_to_carrier:
+    address: ddi.events.fulfillment.handed_to_carrier
+    messages:
+      fulfillment_handed_to_carrier:
+        $ref: '#/components/messages/fulfillment_handed_to_carrier'
+  cart.created:
+    address: ddi.events.cart.created
+    messages:
+      cart_created:
+        $ref: '#/components/messages/cart_created'
+  cart.item_added:
+    address: ddi.events.cart.item_added
+    messages:
+      cart_item_added:
+        $ref: '#/components/messages/cart_item_added'
+  checkout.started:
+    address: ddi.events.checkout.started
+    messages:
+      checkout_started:
+        $ref: '#/components/messages/checkout_started'
+  driver.earning_posted:
+    address: ddi.events.driver.earning_posted
+    messages:
+      driver_earning_posted:
+        $ref: '#/components/messages/driver_earning_posted'
+  vehicle.inspection_submitted:
+    address: ddi.events.vehicle.inspection_submitted
+    messages:
+      vehicle_inspection_submitted:
+        $ref: '#/components/messages/vehicle_inspection_submitted'
+  support.case_opened:
+    address: ddi.events.support.case_opened
+    messages:
+      support_case_opened:
+        $ref: '#/components/messages/support_case_opened'
+  refund.requested:
+    address: ddi.events.refund.requested
+    messages:
+      refund_requested:
+        $ref: '#/components/messages/refund_requested'
+components:
+  messages:
+    organization_created:
+      name: organization.created
+      contentType: application/json
+      payload:
+        $ref: ./schemas/organization-created.v1.json
+    organization_verification_submitted:
+      name: organization.verification_submitted
+      contentType: application/json
+      payload:
+        $ref: ./schemas/organization-verification_submitted.v1.json
+    organization_verified:
+      name: organization.verified
+      contentType: application/json
+      payload:
+        $ref: ./schemas/organization-verified.v1.json
+    service_published:
+      name: service.published
+      contentType: application/json
+      payload:
+        $ref: ./schemas/service-published.v1.json
+    service_paused:
+      name: service.paused
+      contentType: application/json
+      payload:
+        $ref: ./schemas/service-paused.v1.json
+    cargo_created:
+      name: cargo.created
+      contentType: application/json
+      payload:
+        $ref: ./schemas/cargo-created.v1.json
+    cargo_validated:
+      name: cargo.validated
+      contentType: application/json
+      payload:
+        $ref: ./schemas/cargo-validated.v1.json
+    quote_issued:
+      name: quote.issued
+      contentType: application/json
+      payload:
+        $ref: ./schemas/quote-issued.v1.json
+    quote_accepted:
+      name: quote.accepted
+      contentType: application/json
+      payload:
+        $ref: ./schemas/quote-accepted.v1.json
+    booking_confirmed:
+      name: booking.confirmed
+      contentType: application/json
+      payload:
+        $ref: ./schemas/booking-confirmed.v1.json
+    shipment_created:
+      name: shipment.created
+      contentType: application/json
+      payload:
+        $ref: ./schemas/shipment-created.v1.json
+    delivery_job_created:
+      name: delivery_job.created
+      contentType: application/json
+      payload:
+        $ref: ./schemas/delivery_job-created.v1.json
+    assignment_offered:
+      name: assignment.offered
+      contentType: application/json
+      payload:
+        $ref: ./schemas/assignment-offered.v1.json
+    assignment_accepted:
+      name: assignment.accepted
+      contentType: application/json
+      payload:
+        $ref: ./schemas/assignment-accepted.v1.json
+    assignment_expired:
+      name: assignment.expired
+      contentType: application/json
+      payload:
+        $ref: ./schemas/assignment-expired.v1.json
+    shipment_picked_up:
+      name: shipment.picked_up
+      contentType: application/json
+      payload:
+        $ref: ./schemas/shipment-picked_up.v1.json
+    trip_started:
+      name: trip.started
+      contentType: application/json
+      payload:
+        $ref: ./schemas/trip-started.v1.json
+    tracking_location_received:
+      name: tracking.location_received
+      contentType: application/json
+      payload:
+        $ref: ./schemas/tracking-location_received.v1.json
+    shipment_delayed:
+      name: shipment.delayed
+      contentType: application/json
+      payload:
+        $ref: ./schemas/shipment-delayed.v1.json
+    delivery_attempt_failed:
+      name: delivery_attempt.failed
+      contentType: application/json
+      payload:
+        $ref: ./schemas/delivery_attempt-failed.v1.json
+    proof_of_delivery_submitted:
+      name: proof_of_delivery.submitted
+      contentType: application/json
+      payload:
+        $ref: ./schemas/proof_of_delivery-submitted.v1.json
+    shipment_delivered:
+      name: shipment.delivered
+      contentType: application/json
+      payload:
+        $ref: ./schemas/shipment-delivered.v1.json
+    payment_authorized:
+      name: payment.authorized
+      contentType: application/json
+      payload:
+        $ref: ./schemas/payment-authorized.v1.json
+    payment_failed:
+      name: payment.failed
+      contentType: application/json
+      payload:
+        $ref: ./schemas/payment-failed.v1.json
+    refund_completed:
+      name: refund.completed
+      contentType: application/json
+      payload:
+        $ref: ./schemas/refund-completed.v1.json
+    settlement_completed:
+      name: settlement.completed
+      contentType: application/json
+      payload:
+        $ref: ./schemas/settlement-completed.v1.json
+    dispute_opened:
+      name: dispute.opened
+      contentType: application/json
+      payload:
+        $ref: ./schemas/dispute-opened.v1.json
+    subscription_activated:
+      name: subscription.activated
+      contentType: application/json
+      payload:
+        $ref: ./schemas/subscription-activated.v1.json
+    subscription_renewed:
+      name: subscription.renewed
+      contentType: application/json
+      payload:
+        $ref: ./schemas/subscription-renewed.v1.json
+    subscription_grace_period:
+      name: subscription.grace_period
+      contentType: application/json
+      payload:
+        $ref: ./schemas/subscription-grace_period.v1.json
+    subscription_on_hold:
+      name: subscription.on_hold
+      contentType: application/json
+      payload:
+        $ref: ./schemas/subscription-on_hold.v1.json
+    subscription_cancelled:
+      name: subscription.cancelled
+      contentType: application/json
+      payload:
+        $ref: ./schemas/subscription-cancelled.v1.json
+    subscription_expired:
+      name: subscription.expired
+      contentType: application/json
+      payload:
+        $ref: ./schemas/subscription-expired.v1.json
+    entitlement_changed:
+      name: entitlement.changed
+      contentType: application/json
+      payload:
+        $ref: ./schemas/entitlement-changed.v1.json
+    device_registered:
+      name: device.registered
+      contentType: application/json
+      payload:
+        $ref: ./schemas/device-registered.v1.json
+    device_revoked:
+      name: device.revoked
+      contentType: application/json
+      payload:
+        $ref: ./schemas/device-revoked.v1.json
+    consent_recorded:
+      name: consent.recorded
+      contentType: application/json
+      payload:
+        $ref: ./schemas/consent-recorded.v1.json
+    account_deletion_requested:
+      name: account.deletion_requested
+      contentType: application/json
+      payload:
+        $ref: ./schemas/account-deletion_requested.v1.json
+    data_export_ready:
+      name: data_export.ready
+      contentType: application/json
+      payload:
+        $ref: ./schemas/data_export-ready.v1.json
+    feature_flag_changed:
+      name: feature_flag.changed
+      contentType: application/json
+      payload:
+        $ref: ./schemas/feature_flag-changed.v1.json
+    market_config_changed:
+      name: market_config.changed
+      contentType: application/json
+      payload:
+        $ref: ./schemas/market_config-changed.v1.json
+    platform_config_changed:
+      name: platform.config_changed
+      contentType: application/json
+      payload:
+        $ref: ./schemas/platform-config_changed.v1.json
+    app_release_published:
+      name: app_release.published
+      contentType: application/json
+      payload:
+        $ref: ./schemas/app_release-published.v1.json
+    app_release_halted:
+      name: app_release.halted
+      contentType: application/json
+      payload:
+        $ref: ./schemas/app_release-halted.v1.json
+    tenant_suspended:
+      name: tenant.suspended
+      contentType: application/json
+      payload:
+        $ref: ./schemas/tenant-suspended.v1.json
+    notification_created:
+      name: notification.created
+      contentType: application/json
+      payload:
+        $ref: ./schemas/notification-created.v1.json
+    document_available:
+      name: document.available
+      contentType: application/json
+      payload:
+        $ref: ./schemas/document-available.v1.json
+    document_quarantined:
+      name: document.quarantined
+      contentType: application/json
+      payload:
+        $ref: ./schemas/document-quarantined.v1.json
+    sync_operation_applied:
+      name: sync.operation_applied
+      contentType: application/json
+      payload:
+        $ref: ./schemas/sync-operation_applied.v1.json
+    sync_operation_conflict:
+      name: sync.operation_conflict
+      contentType: application/json
+      payload:
+        $ref: ./schemas/sync-operation_conflict.v1.json
+    incident_reported:
+      name: incident.reported
+      contentType: application/json
+      payload:
+        $ref: ./schemas/incident-reported.v1.json
+    merchant_verified:
+      name: merchant.verified
+      contentType: application/json
+      payload:
+        $ref: ./schemas/merchant-verified.v1.json
+    storefront_published:
+      name: storefront.published
+      contentType: application/json
+      payload:
+        $ref: ./schemas/storefront-published.v1.json
+    catalog_item_published:
+      name: catalog.item.published
+      contentType: application/json
+      payload:
+        $ref: ./schemas/catalog-item_published.v1.json
+    catalog_item_paused:
+      name: catalog.item.paused
+      contentType: application/json
+      payload:
+        $ref: ./schemas/catalog-item_paused.v1.json
+    inventory_stock_adjusted:
+      name: inventory.stock_adjusted
+      contentType: application/json
+      payload:
+        $ref: ./schemas/inventory-stock_adjusted.v1.json
+    inventory_stock_reserved:
+      name: inventory.stock_reserved
+      contentType: application/json
+      payload:
+        $ref: ./schemas/inventory-stock_reserved.v1.json
+    inventory_stock_released:
+      name: inventory.stock_released
+      contentType: application/json
+      payload:
+        $ref: ./schemas/inventory-stock_released.v1.json
+    order_accepted:
+      name: order.accepted
+      contentType: application/json
+      payload:
+        $ref: ./schemas/order-accepted.v1.json
+    order_rejected:
+      name: order.rejected
+      contentType: application/json
+      payload:
+        $ref: ./schemas/order-rejected.v1.json
+    order_ready_for_handoff:
+      name: order.ready_for_handoff
+      contentType: application/json
+      payload:
+        $ref: ./schemas/order-ready_for_handoff.v1.json
+    fulfillment_handed_to_carrier:
+      name: fulfillment.handed_to_carrier
+      contentType: application/json
+      payload:
+        $ref: ./schemas/fulfillment-handed_to_carrier.v1.json
+    cart_created:
+      name: cart.created
+      contentType: application/json
+      payload:
+        $ref: ./schemas/cart-created.v1.json
+    cart_item_added:
+      name: cart.item_added
+      contentType: application/json
+      payload:
+        $ref: ./schemas/cart-item_added.v1.json
+    checkout_started:
+      name: checkout.started
+      contentType: application/json
+      payload:
+        $ref: ./schemas/checkout-started.v1.json
+    driver_earning_posted:
+      name: driver.earning_posted
+      contentType: application/json
+      payload:
+        $ref: ./schemas/driver-earning_posted.v1.json
+    vehicle_inspection_submitted:
+      name: vehicle.inspection_submitted
+      contentType: application/json
+      payload:
+        $ref: ./schemas/vehicle-inspection_submitted.v1.json
+    support_case_opened:
+      name: support.case_opened
+      contentType: application/json
+      payload:
+        $ref: ./schemas/support-case_opened.v1.json
+    refund_requested:
+      name: refund.requested
+      contentType: application/json
+      payload:
+        $ref: ./schemas/refund-requested.v1.json

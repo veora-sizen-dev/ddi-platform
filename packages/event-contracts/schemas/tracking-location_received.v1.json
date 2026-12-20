@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ddi/events/tracking.location_received/v1",
+  "title": "tracking.location_received",
+  "allOf": [
+    {
+      "$ref": "event-envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "tracking.location_received"
+        },
+        "event_version": {
+          "const": 1
+        },
+        "producer": {
+          "const": "tracking"
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "IDs and status fields only by default; extend additively within v1, breaking change = v2 (10.4).",
+          "properties": {
+            "organization_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "service_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "cargo_profile_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "order_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "quote_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "booking_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "shipment_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "delivery_job_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "assignment_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "driver_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "vehicle_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "trip_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "payment_intent_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "settlement_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "dispute_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "subscription_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "device_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "user_id": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

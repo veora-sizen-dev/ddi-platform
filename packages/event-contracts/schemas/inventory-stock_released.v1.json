@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ddi/events/inventory.stock_released/v1",
+  "title": "inventory.stock_released",
+  "allOf": [
+    {
+      "$ref": "event-envelope.v1.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "event_type": {
+          "const": "inventory.stock_released"
+        },
+        "event_version": {
+          "const": 1
+        },
+        "producer": {
+          "const": "inventory"
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "IDs and status fields only (v1.2 Sec. 42.5/43.5 privacy-minimized; no payment credentials, customer PII, or raw driver location). Extend additively within v1, breaking change = v2.",
+          "properties": {
+            "organization_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "catalog_item_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "commerce_order_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "status": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

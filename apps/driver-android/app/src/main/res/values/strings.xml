@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Source locale: English. Arabic (values-ar) is first-class from day one
+     (§31.10), not a retrofit. No concatenated sentences; use placeholders. -->
+<resources>
+    <string name="app_name">DDI</string>
+
+    <!-- Workspace / capability (§26.4, SH-GEN-001) -->
+    <string name="workspace_title">Choose your workspace</string>
+    <string name="workspace_subtitle">One app, role-scoped modules. Your server-granted capabilities decide what you can open; this preview switcher only changes what is shown locally.</string>
+    <string name="role_driver">Driver</string>
+    <string name="role_customer">Customer / Buyer</string>
+    <string name="role_owner">Services Owner</string>
+    <string name="role_platform_owner">Platform Owner</string>
+    <string name="workspace_continue">Continue</string>
+    <string name="auth_not_wired">Sign-in (OIDC + MFA) is not wired in this scaffold. No session, token, or secret is stored.</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_jobs">Jobs</string>
+    <string name="nav_queue">Sync queue</string>
+    <string name="nav_dispatch">Dispatch</string>
+    <string name="nav_requests">Requests</string>
+    <string name="nav_console">Console</string>
+    <string name="nav_back">Back</string>
+
+    <!-- Driver home / jobs (DR-001, DR-004, DR-005) -->
+    <string name="driver_home_title">Driver home</string>
+    <string name="driver_availability">Availability</string>
+    <string name="driver_online">Online</string>
+    <string name="driver_offline">Offline</string>
+    <string name="driver_go_online">Go online</string>
+    <string name="driver_go_offline">Go offline</string>
+    <string name="jobs_title">Available jobs</string>
+    <string name="jobs_empty">No cached assignments yet. Offers appear here after the first successful sync.</string>
+    <string name="assignment_title">Assignment</string>
+    <string name="assignment_pickup_area">Pickup: %1$s</string>
+    <string name="assignment_dropoff_area">Delivery: %1$s</string>
+    <string name="assignment_cargo">Cargo: %1$s</string>
+    <string name="assignment_status">Status: %1$s</string>
+    <string name="action_accept">Accept</string>
+    <string name="action_reject">Reject</string>
+    <string name="action_open_pickup">Pickup execution</string>
+    <string name="action_open_pod">Delivery confirmation (POD)</string>
+
+    <!-- Pickup / POD (DR-007, DR-009) -->
+    <string name="pickup_title">Pickup execution</string>
+    <string name="pickup_package_count">Packages received</string>
+    <string name="pickup_condition">Condition code (e.g. NO_VISIBLE_DAMAGE)</string>
+    <string name="pickup_confirm">Confirm pickup</string>
+    <string name="pod_title">Delivery confirmation</string>
+    <string name="pod_recipient_name">Recipient name</string>
+    <string name="pod_otp">Recipient OTP (validated on the server)</string>
+    <string name="pod_notes">Condition notes</string>
+    <string name="pod_confirm">Submit proof of delivery</string>
+    <string name="evidence_not_wired">Photo, signature, and barcode capture (§31.8) are not wired yet; evidence records queue as pending_evidence once capture lands.</string>
+
+    <!-- Offline queue (DR-013, §13) -->
+    <string name="queue_title">Offline queue and sync</string>
+    <string name="queue_empty">Nothing waiting. Every saved operation has been acknowledged by the server.</string>
+    <string name="queue_saved_waiting">Saved, waiting to sync</string>
+    <string name="queue_confirmed">Confirmed by server</string>
+    <string name="queue_conflict">Needs attention: %1$s</string>
+    <string name="queue_sync_now">Sync now</string>
+    <string name="queue_operation">%1$s · %2$s</string>
+    <string name="offline_banner">You are offline. Work is saved on this device and syncs automatically.</string>
+    <string name="queued_notice">Saved on this device. It is not confirmed until the server acknowledges it.</string>
+
+    <!-- Customer (CU-001, CU-005) -->
+    <string name="customer_home_title">Customer home</string>
+    <string name="customer_home_body">Requests, quotes, orders, and shipments summary lands here (CU-001…CU-013). Cargo request creation already queues offline below.</string>
+    <string name="cargo_title">New cargo request</string>
+    <string name="cargo_category">Category code (e.g. FURNITURE)</string>
+    <string name="cargo_pickup_area">Pickup area</string>
+    <string name="cargo_dropoff_area">Delivery area</string>
+    <string name="cargo_description">Description</string>
+    <string name="cargo_submit">Submit cargo request</string>
+
+    <!-- Owner dispatch (SO-008 companion) -->
+    <string name="owner_dispatch_title">Dispatch queue</string>
+    <string name="owner_dispatch_body">Owner/dispatcher companion (SO-008 subset). Assignment offers are server-authoritative; this screen reads the same cached projections as the driver module.</string>
+    <string name="owner_empty">No shipments awaiting dispatch in the local cache.</string>
+
+    <!-- Platform owner console -->
+    <string name="platform_title">Platform Owner console</string>
+    <string name="platform_subtitle">Development environment, configuration, monitoring, and lifecycle controls. Server remains authoritative for every value shown.</string>
+    <string name="platform_environment">Environment</string>
+    <string name="platform_api_base">API base URL</string>
+    <string name="platform_queue_depth">Pending operations: %1$d</string>
+    <string name="platform_conflicts">Conflicts needing review: %1$d</string>
+    <string name="platform_capability_preview">Preview capability (local only, grants nothing)</string>
+    <string name="platform_feature_flags">Feature flags are server-driven (§30.9); no local override ships in production builds.</string>
+    <string name="platform_lifecycle">App lifecycle: forced-update (§31.13), remote config, and release tracks are managed server-side / in Play Console.</string>
+
+    <!-- Generic / placeholder screens -->
+    <string name="screen_placeholder_title">%1$s</string>
+    <string name="screen_placeholder_body">Specified in the DDI technical specification; not yet implemented in this scaffold. Route and capability gate are in place so the screen can land without navigation changes.</string>
+    <string name="state_loading">Loading…</string>
+    <string name="action_retry">Retry</string>
+
+    <!-- v1.2 Part III -->
+    <string name="nav_shop">Shop</string>
+    <string name="nav_cart">Cart</string>
+    <string name="nav_orders">Orders</string>
+    <string name="nav_catalog">Catalog</string>
+    <string name="nav_earnings">Earnings</string>
+    <string name="nav_language">Language</string>
+    <string name="demo_data_notice">Demo data shown locally — not server-confirmed. Commands you submit queue in the offline outbox until the server acknowledges them.</string>
+    <string name="not_server_confirmed">Not server-confirmed</string>
+    <string name="discovery_title">Discover products</string>
+    <string name="product_detail_title">Product</string>
+    <string name="product_price">Price: %1$s %2$s</string>
+    <string name="product_available">Available: %1$d</string>
+    <string name="product_unpublished">Not published</string>
+    <string name="add_to_cart">Add to cart</string>
+    <string name="view_product">View</string>
+    <string name="cart_title">Your cart</string>
+    <string name="cart_empty">Your cart is empty. Browse the shop to add products.</string>
+    <string name="cart_quantity">Quantity: %1$d</string>
+    <string name="action_increase">Increase</string>
+    <string name="action_decrease">Decrease</string>
+    <string name="cart_subtotal">Subtotal</string>
+    <string name="go_checkout">Go to checkout</string>
+    <string name="checkout_title">Checkout</string>
+    <string name="checkout_tax">Taxes</string>
+    <string name="checkout_fees">Platform fees</string>
+    <string name="checkout_delivery">Delivery</string>
+    <string name="checkout_total">Total</string>
+    <string name="checkout_address">Delivery address</string>
+    <string name="checkout_payment_state">Payment: REQUIRES_ACTION — an external provider completes payment; no card data is stored in DDI.</string>
+    <string name="checkout_policy">Cancellation policy and quote validity are shown by the merchant before confirmation (demo).</string>
+    <string name="checkout_place_order">Place order (queues for server)</string>
+    <string name="customer_orders_title">My orders</string>
+    <string name="support_title">Support</string>
+    <string name="support_subject">Subject</string>
+    <string name="support_message">How can we help?</string>
+    <string name="support_submit">Send support case (queues for server)</string>
+    <string name="open_support">Contact support</string>
+    <string name="owner_catalog_title">Catalog</string>
+    <string name="catalog_publish">Publish</string>
+    <string name="catalog_pause">Pause</string>
+    <string name="catalog_published">PUBLISHED</string>
+    <string name="catalog_paused">PAUSED</string>
+    <string name="catalog_draft">DRAFT</string>
+    <string name="inventory_title">Inventory</string>
+    <string name="inventory_on_hand">On hand / available: %1$d</string>
+    <string name="inventory_low_stock">LOW STOCK</string>
+    <string name="merchant_orders_title">Merchant orders</string>
+    <string name="merchant_accept">Accept order</string>
+    <string name="merchant_ready">Mark ready for handoff</string>
+    <string name="merchant_fulfill">Hand off to carrier</string>
+    <string name="settlements_title">Settlements</string>
+    <string name="settlement_pending">Pending settlement</string>
+    <string name="settlement_paid">Paid out</string>
+    <string name="open_inventory">Inventory</string>
+    <string name="open_merchant_orders">Merchant orders</string>
+    <string name="earnings_title">Earnings</string>
+    <string name="earnings_job">Job %1$s</string>
+    <string name="payout_paid">PAID</string>
+    <string name="payout_pending">PENDING</string>
+    <string name="earnings_total_pending">Pending payout total</string>
+    <string name="inspection_title">Pre-trip vehicle inspection</string>
+    <string name="inspection_intro">Check every item. A failed critical item blocks the vehicle until it is fixed and re-inspected.</string>
+    <string name="inspection_critical">Critical</string>
+    <string name="inspection_blocked">BLOCKED: a critical defect was found. Do not drive this vehicle; contact dispatch.</string>
+    <string name="inspection_incomplete">Complete every check before submitting.</string>
+    <string name="inspection_passed">Inspection passed.</string>
+    <string name="inspection_warnings">Passed with non-critical warnings — report them to dispatch.</string>
+    <string name="inspection_submit">Submit inspection (queues for server)</string>
+    <string name="check_brakes">Brakes</string>
+    <string name="check_lights">Lights</string>
+    <string name="check_tires">Tires</string>
+    <string name="check_steering">Steering</string>
+    <string name="check_mirrors">Mirrors</string>
+    <string name="check_horn">Horn</string>
+    <string name="check_fluids">Fluids</string>
+    <string name="check_cargo_restraints">Cargo restraints</string>
+    <string name="safety_title">Safety and emergency</string>
+    <string name="safety_emergency_title">Life-threatening emergency</string>
+    <string name="safety_emergency_body">Call your local emergency services first (for example 14 / 17 / 112 where applicable). DDI platform support is not an emergency service and cannot dispatch ambulances, police, or fire crews.</string>
+    <string name="safety_platform_title">DDI platform support</string>
+    <string name="safety_platform_body">For dispatch problems, unsafe pickup conditions, incidents, or app issues, contact DDI support or your dispatcher through the app. Reporting an incident here never replaces calling emergency services when someone is in danger.</string>
+    <string name="safety_location_note">Your location is shared only during an authorized active job window, per market policy.</string>
+    <string name="open_earnings">Earnings</string>
+    <string name="open_inspection">Vehicle inspection</string>
+    <string name="open_safety">Safety and emergency</string>
+    <string name="language_title">Language</string>
+    <string name="language_body">Interface language follows your market configuration. Arabic uses a right-to-left layout. Applying the choice app-wide lands with per-app language wiring; this selection is stored locally for now.</string>
+    <string name="role_owner_v12">Product Owner</string>
+    <string name="action_pass">Pass</string>
+    <string name="action_fail">Fail</string>
+</resources>

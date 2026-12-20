@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Compose Material 3 theme (core/designsystem) does the real work;
+     this platform theme only covers the pre-Compose window. -->
+<resources>
+    <style name="Theme.Ddi" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@android:color/white</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+    </style>
+</resources>

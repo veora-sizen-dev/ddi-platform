@@ -1,0 +1,487 @@
+{
+  "events": [
+    {
+      "event_type": "organization.created",
+      "version": 1,
+      "producer": "tenancy",
+      "schema": "schemas/organization-created.v1.json",
+      "source": "10.3"
+    },
+    {
+      "event_type": "organization.verification_submitted",
+      "version": 1,
+      "producer": "governance",
+      "schema": "schemas/organization-verification_submitted.v1.json",
+      "source": "10.3"
+    },
+    {
+      "event_type": "organization.verified",
+      "version": 1,
+      "producer": "governance",
+      "schema": "schemas/organization-verified.v1.json",
+      "source": "10.3"
+    },
+    {
+      "event_type": "service.published",
+      "version": 1,
+      "producer": "marketplace",
+      "schema": "schemas/service-published.v1.json",
+      "source": "10.3"
+    },
+    {
+      "event_type": "service.paused",
+      "version": 1,
+      "producer": "marketplace",
+      "schema": "schemas/service-paused.v1.json",
+      "source": "10.3"
+    },
+    {
+      "event_type": "cargo.created",
+      "version": 1,
+      "producer": "cargo",
+      "schema": "schemas/cargo-created.v1.json",
+      "source": "10.3"
+    },
+    {
+      "event_type": "cargo.validated",
+      "version": 1,
+      "producer": "cargo",
+      "schema": "schemas/cargo-validated.v1.json",
+      "source": "10.3"
+    },
+    {
+      "event_type": "quote.issued",
+      "version": 1,
+      "producer": "orders",
+      "schema": "schemas/quote-issued.v1.json",
+      "source": "10.3"
+    },
+    {
+      "event_type": "quote.accepted",
+      "version": 1,
+      "producer": "orders",
+      "schema": "schemas/quote-accepted.v1.json",
+      "source": "10.3"
+    },
+    {
+      "event_type": "booking.confirmed",
+      "version": 1,
+      "producer": "orders",
+      "schema": "schemas/booking-confirmed.v1.json",
+      "source": "10.3"
+    },
+    {
+      "event_type": "shipment.created",
+      "version": 1,
+      "producer": "logistics",
+      "schema": "schemas/shipment-created.v1.json",
+      "source": "10.3"
+    },
+    {
+      "event_type": "delivery_job.created",
+      "version": 1,
+      "producer": "dispatch",
+      "schema": "schemas/delivery_job-created.v1.json",
+      "source": "10.3"
+    },
+    {
+      "event_type": "assignment.offered",
+      "version": 1,
+      "producer": "dispatch",
+      "schema": "schemas/assignment-offered.v1.json",
+      "source": "10.3"
+    },
+    {
+      "event_type": "assignment.accepted",
+      "version": 1,
+      "producer": "dispatch",
+      "schema": "schemas/assignment-accepted.v1.json",
+      "source": "10.3"
+    },
+    {
+      "event_type": "assignment.expired",
+      "version": 1,
+      "producer": "dispatch",
+      "schema": "schemas/assignment-expired.v1.json",
+      "source": "10.3"
+    },
+    {
+      "event_type": "shipment.picked_up",
+      "version": 1,
+      "producer": "logistics",
+      "schema": "schemas/shipment-picked_up.v1.json",
+      "source": "10.3"
+    },
+    {
+      "event_type": "trip.started",
+      "version": 1,
+      "producer": "routing",
+      "schema": "schemas/trip-started.v1.json",
+      "source": "10.3"
+    },
+    {
+      "event_type": "tracking.location_received",
+      "version": 1,
+      "producer": "tracking",
+      "schema": "schemas/tracking-location_received.v1.json",
+      "source": "10.3"
+    },
+    {
+      "event_type": "shipment.delayed",
+      "version": 1,
+      "producer": "logistics",
+      "schema": "schemas/shipment-delayed.v1.json",
+      "source": "10.3"
+    },
+    {
+      "event_type": "delivery_attempt.failed",
+      "version": 1,
+      "producer": "logistics",
+      "schema": "schemas/delivery_attempt-failed.v1.json",
+      "source": "10.3"
+    },
+    {
+      "event_type": "proof_of_delivery.submitted",
+      "version": 1,
+      "producer": "logistics",
+      "schema": "schemas/proof_of_delivery-submitted.v1.json",
+      "source": "10.3"
+    },
+    {
+      "event_type": "shipment.delivered",
+      "version": 1,
+      "producer": "logistics",
+      "schema": "schemas/shipment-delivered.v1.json",
+      "source": "10.3"
+    },
+    {
+      "event_type": "payment.authorized",
+      "version": 1,
+      "producer": "finance",
+      "schema": "schemas/payment-authorized.v1.json",
+      "source": "10.3"
+    },
+    {
+      "event_type": "payment.failed",
+      "version": 1,
+      "producer": "finance",
+      "schema": "schemas/payment-failed.v1.json",
+      "source": "10.3"
+    },
+    {
+      "event_type": "refund.completed",
+      "version": 1,
+      "producer": "finance",
+      "schema": "schemas/refund-completed.v1.json",
+      "source": "10.3"
+    },
+    {
+      "event_type": "settlement.completed",
+      "version": 1,
+      "producer": "finance",
+      "schema": "schemas/settlement-completed.v1.json",
+      "source": "10.3"
+    },
+    {
+      "event_type": "dispute.opened",
+      "version": 1,
+      "producer": "governance",
+      "schema": "schemas/dispute-opened.v1.json",
+      "source": "10.3"
+    },
+    {
+      "event_type": "subscription.activated",
+      "version": 1,
+      "producer": "subscriptions",
+      "schema": "schemas/subscription-activated.v1.json",
+      "source": "Part II (30.5-30.9/platform)"
+    },
+    {
+      "event_type": "subscription.renewed",
+      "version": 1,
+      "producer": "subscriptions",
+      "schema": "schemas/subscription-renewed.v1.json",
+      "source": "Part II (30.5-30.9/platform)"
+    },
+    {
+      "event_type": "subscription.grace_period",
+      "version": 1,
+      "producer": "subscriptions",
+      "schema": "schemas/subscription-grace_period.v1.json",
+      "source": "Part II (30.5-30.9/platform)"
+    },
+    {
+      "event_type": "subscription.on_hold",
+      "version": 1,
+      "producer": "subscriptions",
+      "schema": "schemas/subscription-on_hold.v1.json",
+      "source": "Part II (30.5-30.9/platform)"
+    },
+    {
+      "event_type": "subscription.cancelled",
+      "version": 1,
+      "producer": "subscriptions",
+      "schema": "schemas/subscription-cancelled.v1.json",
+      "source": "Part II (30.5-30.9/platform)"
+    },
+    {
+      "event_type": "subscription.expired",
+      "version": 1,
+      "producer": "subscriptions",
+      "schema": "schemas/subscription-expired.v1.json",
+      "source": "Part II (30.5-30.9/platform)"
+    },
+    {
+      "event_type": "entitlement.changed",
+      "version": 1,
+      "producer": "subscriptions",
+      "schema": "schemas/entitlement-changed.v1.json",
+      "source": "Part II (30.5-30.9/platform)"
+    },
+    {
+      "event_type": "device.registered",
+      "version": 1,
+      "producer": "devices",
+      "schema": "schemas/device-registered.v1.json",
+      "source": "Part II (30.5-30.9/platform)"
+    },
+    {
+      "event_type": "device.revoked",
+      "version": 1,
+      "producer": "devices",
+      "schema": "schemas/device-revoked.v1.json",
+      "source": "Part II (30.5-30.9/platform)"
+    },
+    {
+      "event_type": "consent.recorded",
+      "version": 1,
+      "producer": "identity",
+      "schema": "schemas/consent-recorded.v1.json",
+      "source": "Part II (30.5-30.9/platform)"
+    },
+    {
+      "event_type": "account.deletion_requested",
+      "version": 1,
+      "producer": "identity",
+      "schema": "schemas/account-deletion_requested.v1.json",
+      "source": "Part II (30.5-30.9/platform)"
+    },
+    {
+      "event_type": "data_export.ready",
+      "version": 1,
+      "producer": "identity",
+      "schema": "schemas/data_export-ready.v1.json",
+      "source": "Part II (30.5-30.9/platform)"
+    },
+    {
+      "event_type": "feature_flag.changed",
+      "version": 1,
+      "producer": "platform",
+      "schema": "schemas/feature_flag-changed.v1.json",
+      "source": "Part II (30.5-30.9/platform)"
+    },
+    {
+      "event_type": "market_config.changed",
+      "version": 1,
+      "producer": "platform",
+      "schema": "schemas/market_config-changed.v1.json",
+      "source": "Part II (30.5-30.9/platform)"
+    },
+    {
+      "event_type": "platform.config_changed",
+      "version": 1,
+      "producer": "platform",
+      "schema": "schemas/platform-config_changed.v1.json",
+      "source": "Part II (30.5-30.9/platform)"
+    },
+    {
+      "event_type": "app_release.published",
+      "version": 1,
+      "producer": "platform",
+      "schema": "schemas/app_release-published.v1.json",
+      "source": "Part II (30.5-30.9/platform)"
+    },
+    {
+      "event_type": "app_release.halted",
+      "version": 1,
+      "producer": "platform",
+      "schema": "schemas/app_release-halted.v1.json",
+      "source": "Part II (30.5-30.9/platform)"
+    },
+    {
+      "event_type": "tenant.suspended",
+      "version": 1,
+      "producer": "platform",
+      "schema": "schemas/tenant-suspended.v1.json",
+      "source": "Part II (30.5-30.9/platform)"
+    },
+    {
+      "event_type": "notification.created",
+      "version": 1,
+      "producer": "communications",
+      "schema": "schemas/notification-created.v1.json",
+      "source": "Part II (30.5-30.9/platform)"
+    },
+    {
+      "event_type": "document.available",
+      "version": 1,
+      "producer": "documents",
+      "schema": "schemas/document-available.v1.json",
+      "source": "Part II (30.5-30.9/platform)"
+    },
+    {
+      "event_type": "document.quarantined",
+      "version": 1,
+      "producer": "documents",
+      "schema": "schemas/document-quarantined.v1.json",
+      "source": "Part II (30.5-30.9/platform)"
+    },
+    {
+      "event_type": "sync.operation_applied",
+      "version": 1,
+      "producer": "sync",
+      "schema": "schemas/sync-operation_applied.v1.json",
+      "source": "Part II (30.5-30.9/platform)"
+    },
+    {
+      "event_type": "sync.operation_conflict",
+      "version": 1,
+      "producer": "sync",
+      "schema": "schemas/sync-operation_conflict.v1.json",
+      "source": "Part II (30.5-30.9/platform)"
+    },
+    {
+      "event_type": "incident.reported",
+      "version": 1,
+      "producer": "governance",
+      "schema": "schemas/incident-reported.v1.json",
+      "source": "Part II (30.5-30.9/platform)"
+    },
+    {
+      "event_type": "merchant.verified",
+      "version": 1,
+      "producer": "governance",
+      "schema": "schemas/merchant-verified.v1.json",
+      "source": "v1.2 Part III (42.5)"
+    },
+    {
+      "event_type": "storefront.published",
+      "version": 1,
+      "producer": "catalog",
+      "schema": "schemas/storefront-published.v1.json",
+      "source": "v1.2 Part III (42.5)"
+    },
+    {
+      "event_type": "catalog.item.published",
+      "version": 1,
+      "producer": "catalog",
+      "schema": "schemas/catalog-item_published.v1.json",
+      "source": "v1.2 Part III (42.5)"
+    },
+    {
+      "event_type": "catalog.item.paused",
+      "version": 1,
+      "producer": "catalog",
+      "schema": "schemas/catalog-item_paused.v1.json",
+      "source": "v1.2 Part III (42.5)"
+    },
+    {
+      "event_type": "inventory.stock_adjusted",
+      "version": 1,
+      "producer": "inventory",
+      "schema": "schemas/inventory-stock_adjusted.v1.json",
+      "source": "v1.2 Part III (42.5)"
+    },
+    {
+      "event_type": "inventory.stock_reserved",
+      "version": 1,
+      "producer": "inventory",
+      "schema": "schemas/inventory-stock_reserved.v1.json",
+      "source": "v1.2 Part III (42.5)"
+    },
+    {
+      "event_type": "inventory.stock_released",
+      "version": 1,
+      "producer": "inventory",
+      "schema": "schemas/inventory-stock_released.v1.json",
+      "source": "v1.2 Part III (42.5)"
+    },
+    {
+      "event_type": "order.accepted",
+      "version": 1,
+      "producer": "orders",
+      "schema": "schemas/order-accepted.v1.json",
+      "source": "v1.2 Part III (42.5)"
+    },
+    {
+      "event_type": "order.rejected",
+      "version": 1,
+      "producer": "orders",
+      "schema": "schemas/order-rejected.v1.json",
+      "source": "v1.2 Part III (42.5)"
+    },
+    {
+      "event_type": "order.ready_for_handoff",
+      "version": 1,
+      "producer": "fulfillment",
+      "schema": "schemas/order-ready_for_handoff.v1.json",
+      "source": "v1.2 Part III (42.5)"
+    },
+    {
+      "event_type": "fulfillment.handed_to_carrier",
+      "version": 1,
+      "producer": "fulfillment",
+      "schema": "schemas/fulfillment-handed_to_carrier.v1.json",
+      "source": "v1.2 Part III (42.5)"
+    },
+    {
+      "event_type": "cart.created",
+      "version": 1,
+      "producer": "commerce",
+      "schema": "schemas/cart-created.v1.json",
+      "source": "v1.2 Part III (43.5)"
+    },
+    {
+      "event_type": "cart.item_added",
+      "version": 1,
+      "producer": "commerce",
+      "schema": "schemas/cart-item_added.v1.json",
+      "source": "v1.2 Part III (43.5)"
+    },
+    {
+      "event_type": "checkout.started",
+      "version": 1,
+      "producer": "commerce",
+      "schema": "schemas/checkout-started.v1.json",
+      "source": "v1.2 Part III (43.5)"
+    },
+    {
+      "event_type": "driver.earning_posted",
+      "version": 1,
+      "producer": "finance",
+      "schema": "schemas/driver-earning_posted.v1.json",
+      "source": "v1.2 Part III (41.4)"
+    },
+    {
+      "event_type": "vehicle.inspection_submitted",
+      "version": 1,
+      "producer": "fleet",
+      "schema": "schemas/vehicle-inspection_submitted.v1.json",
+      "source": "v1.2 Part III (41.4)"
+    },
+    {
+      "event_type": "support.case_opened",
+      "version": 1,
+      "producer": "support",
+      "schema": "schemas/support-case_opened.v1.json",
+      "source": "v1.2 Part III (43.5)"
+    },
+    {
+      "event_type": "refund.requested",
+      "version": 1,
+      "producer": "finance",
+      "schema": "schemas/refund-requested.v1.json",
+      "source": "v1.2 Part III (42.5)"
+    }
+  ]
+}
